@@ -357,8 +357,6 @@ const PIEZAS_DATA = [
 // ==========================================
 // DATOS DE LOS PERGAMINOS (EASTER EGG)
 // ==========================================
-// Se han ajustado las coordenadas para que estén DENTRO de las salas.
-// Y=2.0 para que estén a la altura de los ojos.
 const PERGAMINOS_DATA = [
     {
         id: 1, sala: "Sala 1", pos: new THREE.Vector3(-36, 2.0, 36), 
@@ -499,9 +497,13 @@ let estabaMostrandoInfo = false;
 function panelInfoVisible() {
     const pi = document.getElementById('panelInfo');
     const mc = document.getElementById('modalCarta');
+    const mp = document.getElementById('modalPergamino'); // <--- NUEVO: Verificar modal de pergamino
+    
     const piVisible = pi && pi.style.display && pi.style.display !== 'none';
     const mcVisible = mc && mc.style.display && mc.style.display !== 'none';
-    return piVisible || mcVisible;
+    const mpVisible = mp && mp.style.display && mp.style.display !== 'none'; // <--- NUEVO
+    
+    return piVisible || mcVisible || mpVisible;
 }
 
 function bloquearPuntero() {
@@ -522,6 +524,8 @@ function abrirPausa() {
     if (pi) pi.style.display = 'none';
     const mc = document.getElementById('modalCarta');
     if (mc) mc.style.display = 'none';
+    const mp = document.getElementById('modalPergamino'); // <--- NUEVO
+    if (mp) mp.style.display = 'none';                   // <--- NUEVO
 
     if (document.pointerLockElement) document.exitPointerLock();
     document.getElementById('pausa').style.display = 'flex';
@@ -553,6 +557,8 @@ function salirAlIntro() {
     if (pi) pi.style.display = 'none';
     const mc = document.getElementById('modalCarta');
     if (mc) mc.style.display = 'none';
+    const mp = document.getElementById('modalPergamino'); // <--- NUEVO
+    if (mp) mp.style.display = 'none';                   // <--- NUEVO
 
     document.getElementById('pausa').style.display = 'none';
     document.getElementById('intro').style.display = 'flex';
