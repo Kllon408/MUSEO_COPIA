@@ -75,13 +75,13 @@ window.inicializarUI = function() {
 
 // --- LÓGICA DE PERGAMINOS ---
 window.abrirPergamino = function(data) {
-    // Obtener recolectados de localStorage
-    let recolectados = JSON.parse(localStorage.getItem('pergaminosRecolectados')) || [];
+    // CAMBIO: Usar sessionStorage en lugar de localStorage
+    let recolectados = JSON.parse(sessionStorage.getItem('pergaminosRecolectados')) || [];
     
     // Si no está recolectado, añadirlo
     if (!recolectados.includes(data.id)) {
         recolectados.push(data.id);
-        localStorage.setItem('pergaminosRecolectados', JSON.stringify(recolectados));
+        sessionStorage.setItem('pergaminosRecolectados', JSON.stringify(recolectados));
         actualizarContadorPergaminos();
     }
 
@@ -107,7 +107,8 @@ window.abrirPergamino = function(data) {
 };
 
 window.actualizarContadorPergaminos = function() {
-    const recolectados = JSON.parse(localStorage.getItem('pergaminosRecolectados')) || [];
+    // CAMBIO: Leer desde sessionStorage
+    const recolectados = JSON.parse(sessionStorage.getItem('pergaminosRecolectados')) || [];
     const hud = document.getElementById('hud-pergaminos');
     if (hud) {
         if (recolectados.length >= 6) {
