@@ -106,9 +106,36 @@ window.abrirPergamino = function(data) {
     modalPergamino.style.display = 'flex';
 };
 
+// --- AVISO TEMPORAL ---
+window.mostrarAviso = function(texto) {
+    const aviso = document.createElement('div');
+    aviso.style.cssText = `
+        position: fixed; top: 80px; left: 50%; transform: translateX(-50%);
+        background: rgba(0,0,0,0.9); color: #ffd700; border: 1px solid #ffd700;
+        border-radius: 6px; padding: 12px 20px; font-family: Georgia, serif;
+        font-size: 15px; z-index: 150; text-align: center; pointer-events: none;
+    `;
+    aviso.textContent = texto;
+    document.body.appendChild(aviso);
+    setTimeout(() => aviso.remove(), 4000);
+};
+
+// --- DESBLOQUEO DE PUERTAS SEGÚN FRAGMENTOS ---
+window.actualizarBarreras = function(recolectados) {
+    const previos = recolectados.filter(id => id !== 6).length;
+
+    if (previos >= 5 && window.abrirBarrera && window.abrirBarrera('sala6')) {
+        window.mostrarAviso('¡Se abrió la Sala 6! Ya puedes entrar.');
+    }
+    if (recolectados.length >= 6 && window.abrirBarrera && window.abrirBarrera('salida')) {
+        window.mostrarAviso('¡Pergamino completo! La salida principal está abierta.');
+    }
+};
+
 window.actualizarContadorPergaminos = function() {
     // CAMBIO: Leer desde sessionStorage
     const recolectados = JSON.parse(sessionStorage.getItem('pergaminosRecolectados')) || [];
+    window.actualizarBarreras(recolectados);
     const hud = document.getElementById('hud-pergaminos');
     if (hud) {
         if (recolectados.length >= 6) {

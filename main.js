@@ -116,8 +116,8 @@ const PIEZAS_DATA = [
         modelo: "pin_quimbaya_culture_gallo", pos: new THREE.Vector3(-38, 0, 30), centroSala: new THREE.Vector3(-32, 0, 26)
     },
     {
-        id: 8, nombre: "Ear Ornament Quimbaya", cultura: "Quimbaya siglos IV–V d. C", museo: " La Soledad (Filandia, Colombia)", pais: "Finlandia",
-        descripcion: "Ornamento de oreja Quimbaya. Adorno para la oreja en tumbaga, modelado a la cera perdida, pulido y trabajado con filigrana simulada.",
+        id: 8, nombre: "Ear Ornament Quimbaya", cultura: "Quimbaya siglos IV–V d. C", museo: "Museo de América (Madrid, España)", pais: "España",
+        descripcion: "Ornamento de oreja Quimbaya. Adorno para la oreja en tumbaga, modelado a la cera perdida, pulido y trabajado con filigrana simulada. Procedente del sitio arqueológico de La Soledad (Filandia).",
         modelo: "ear_ornament_quimbaya_culture", pos: new THREE.Vector3(-38, 0, 36), centroSala: new THREE.Vector3(-32, 0, 26)
     },
     {
@@ -175,7 +175,7 @@ const PIEZAS_DATA = [
     {
         id: 19, nombre: "Figura Masculina sobre un taburete (Tunjo)", cultura: "Muisca siglos X–XVI ·", museo: "The Met (Nueva York, EE. UU.)", pais: "Estados Unidos",
         descripcion: "Tunjo masculino sentado en taburete. Pequeño tunjo que muestra a una figura masculina sentada sobre un taburete de cuatro patas..",
-        modelo: "figura_masculina_taburete", pos: new THREE.Vector3(-34, 0, -10), centroSala: new THREE.Vector3(-32, 0, 0)
+        modelo: "figura_masculina_taburete", pos: new THREE.Vector3(-38, 0, 9), centroSala: new THREE.Vector3(-32, 0, 0)
     },
     {
         id: 20, nombre: "Figura Masculina Tunjo", cultura: "Muisca siglos X–XVI ·", museo: "The Met (Nueva York, EE. UU.)", pais: "Estados Unidos",
@@ -207,141 +207,141 @@ const PIEZAS_DATA = [
     {
         id: 25, nombre: "Pectoral de Ave", cultura: "Tairona, siglos X–XVI, Colombia. Aleación de oro.", museo: "The Met (Nueva York, EE. UU.)", pais: "Estados Unidos",
         descripcion: "Las alas y la cola extendidas son comunes en Costa Rica y Panamá, pero aquí la pieza es más ornamentada, con trenzas, espirales y bolitas de oro típicas de la orfebrería tairona. Las garras sostienen una serpiente estilizada de dos cabezas. N.º 1974.271.12.",
-        modelo: "ave_tairone", pos: new THREE.Vector3(-38, 0, -18), centroSala: new THREE.Vector3(-32, 0, -26)
+        modelo: "ave_tairone", pos: new THREE.Vector3(-22, 0, -26), centroSala: new THREE.Vector3(-16, 0, -32)
     },
     {
         id: 26, nombre: "Campana de Oro", cultura: "Tairona, siglos X–XVI", museo: "The Met (Nueva York, EE. UU.)", pais: "Estados Unidos",
         descripcion: "Campana de oro. Pequeña campana que el Met clasifica como instrumento musical; mide poco más de un centímetro.",
-        modelo: "campana_de_oro", pos: new THREE.Vector3(-38, 0, -22), centroSala: new THREE.Vector3(-32, 0, -26)
+        modelo: "campana_de_oro", pos: new THREE.Vector3(-22, 0, -29), centroSala: new THREE.Vector3(-16, 0, -32)
     },
     {
         id: 27, nombre: "Colgante con Figura 31", cultura: "Tairona, siglos X–XVI", museo: "The Met (Nueva York, EE. UU.)", pais: "Estados Unidos",
         descripcion: "Colgante con figura. Colgante tairona con figura, fundido en una aleación de oro y de unos ocho centímetros de alto. Pendiente: el archivo fuente no trae descripción de esta pieza; se deja solo lo que dice la ficha.",
-        modelo: "colgante_con_figura_31", pos: new THREE.Vector3(-38, 0, -26), centroSala: new THREE.Vector3(-32, 0, -26)
+        modelo: "colgante_con_figura_31", pos: new THREE.Vector3(-22, 0, -32), centroSala: new THREE.Vector3(-16, 0, -32)
     },
     {
         id: 28, nombre: "Colgante con Figura", cultura: "Tairona, 900–1600 d. C.", museo: "The Met (Nueva York, EE. UU.)", pais: "Estados Unidos",
         descripcion: "Colgante con figura. Figura masculina de hombros anchos, de pie con las manos en las caderas. Tiene hocico dentado de cocodrilo y hoja nasal de murciélago, y un tocado monumental con dos aves de pico grande y adornos laterales en espiral y trenzados. Podría representar a un ser sobrenatural, un gobernante o un especialista ritual en transformación simbólica y espiritual.",
-        modelo: "colgante_con_figura", pos: new THREE.Vector3(-38, 0, -30), centroSala: new THREE.Vector3(-32, 0, -26)
+        modelo: "colgante_con_figura", pos: new THREE.Vector3(-22, 0, -35), centroSala: new THREE.Vector3(-16, 0, -32)
     },
     {
         id: 29, nombre: "Colgante de Campana", cultura: "Tairona, siglos X–XVI", museo: "The Met (Nueva York, EE. UU.)", pais: "Estados Unidos",
         descripcion: "Colgante de campana.  Colgante en forma de campana con rostro y orejeras de espirales.",
-        modelo: "colgante_de_campana", pos: new THREE.Vector3(-38, 0, -34), centroSala: new THREE.Vector3(-32, 0, -26)
+        modelo: "colgante_de_campana", pos: new THREE.Vector3(-21, 0, -38), centroSala: new THREE.Vector3(-16, 0, -32)
     },
     {
         id: 30, nombre: "Colgante en Forma de Figura", cultura: "Tairona, siglos X–XVI", museo: "The Met (Nueva York, EE. UU.)", pais: "Estados Unidos",
         descripcion: "Colgante en forma de figura. Representa a una figura masculina de anchas espaldas, tal vez un noble o jefe, con un enorme penacho de trenzas y espirales y dos pájaros de pico largo sobre el tocado. Nariguera, orejeras y bezote son miniaturas de gran precisión, comparables a las piezas de tamaño natural halladas en tumbas taironas.",
-        modelo: "colgante_en_forma_de_figura", pos: new THREE.Vector3(-34, 0, -34), centroSala: new THREE.Vector3(-32, 0, -26)
+        modelo: "colgante_en_forma_de_figura", pos: new THREE.Vector3(-16, 0, -38), centroSala: new THREE.Vector3(-16, 0, -32)
     },
     {
         id: 31, nombre: "Collar", cultura: "Tairona, siglos X–XVI", museo: "The Met (Nueva York, EE. UU.)", pais: "Estados Unidos",
         descripcion: "Collar de oro. Collar de oro formado por elementos alargados que se cierran en círculo, de unos 23 cm de diámetro.",
-        modelo: "collar", pos: new THREE.Vector3(-30, 0, -34), centroSala: new THREE.Vector3(-32, 0, -26)
+        modelo: "collar", pos: new THREE.Vector3(-11, 0, -38), centroSala: new THREE.Vector3(-16, 0, -32)
     },
     {
         id: 32, nombre: "Labret 2005", cultura: "Tairona, siglos X–XVI", museo: "The Met (Nueva York, EE. UU.)", pais: "Estados Unidos",
         descripcion: "Labret de oro. Otro labret tairona, de forma de sombrero con ala.",
-        modelo: "labret_2005", pos: new THREE.Vector3(-26, 0, -34), centroSala: new THREE.Vector3(-32, 0, -26)
+        modelo: "labret_2005", pos: new THREE.Vector3(-10, 0, -35), centroSala: new THREE.Vector3(-16, 0, -32)
     },
     {
         id: 33, nombre: "Remate de Hueso", cultura: "Tairona, siglos 1000–1600", museo: "The Met (Nueva York, EE. UU.)", pais: "Estados Unidos",
         descripcion: "Remate de hueso. Remate tallado en hueso; no todo lo que salió de Colombia es oro. Decisión pendiente: dejarlo o sacarlo, porque la sala trata de orfebrería.",
-        modelo: "remate_de_hueso", pos: new THREE.Vector3(-30, 0, -18), centroSala: new THREE.Vector3(-32, 0, -26)
+        modelo: "remate_de_hueso", pos: new THREE.Vector3(-10, 0, -32), centroSala: new THREE.Vector3(-16, 0, -32)
     },
     {
         id: 34, nombre: "Labret 1974", cultura: "Tairona, siglos X–XVI", museo: "The Met (Nueva York, EE. UU.)", pais: "Estados Unidos",
         descripcion: "Labret de oro. Labret, adorno que se llevaba en el labio inferior.",
-        modelo: "s3-05_labret_1974", pos: new THREE.Vector3(-34, 0, -18), centroSala: new THREE.Vector3(-32, 0, -26)
+        modelo: "s3-05_labret_1974", pos: new THREE.Vector3(-10, 0, -29), centroSala: new THREE.Vector3(-16, 0, -32)
     },
     {
         id: 35, nombre: "Tapa de Labret", cultura: "Tairona, siglos X–XVI", museo: "The Met (Nueva York, EE. UU.)", pais: "Estados Unidos",
         descripcion: "Tapa de labret. Tapa de labret decorada con espirales de hilo de oro.",
-        modelo: "tapa_de_labret", pos: new THREE.Vector3(-26, 0, -18), centroSala: new THREE.Vector3(-32, 0, -26)
+        modelo: "tapa_de_labret", pos: new THREE.Vector3(-10, 0, -26), centroSala: new THREE.Vector3(-16, 0, -32)
     },
 
     // --- SALA 4: EL RESTO DE COLOMBIA ---
     {
         id: 45, nombre: "Adorno de brazo", cultura: "Calima (Yotoco), 100 a. C.–800 d. C.", museo: "The Metropolitan Museum of Art (Nueva York, EE. UU.)", pais: "Estados Unidos",
         descripcion: "Adorno de brazo. Desde el último siglo antes de la Era Común hasta el siglo IX, los orfebres del suroeste de Colombia crearon insignias corporales completas para que los líderes las lucieran en vida y tras su muerte: adornos para las orejas, diademas, pectorales y objetos en forma de pinzas que se llevaban colgados de un cordón atado al brazo. Este ejemplar presenta un rostro en relieve, bridas bilaterales y una hoja en forma de media luna en la base.",
-        modelo: "adorno_de_brazo", pos: new THREE.Vector3(-21, 0, -38), centroSala: new THREE.Vector3(-16, 0, -32)
+        modelo: "adorno_de_brazo", pos: new THREE.Vector3(11, 0, -38), centroSala: new THREE.Vector3(16, 0, -32)
     },
     {
         id: 6, nombre: "Ornamento nasal", cultura: "Colombia (origen atribuido con reservas), siglos X–XVI. Oro martillado.", museo: "The Met (Nueva York, EE. UU.)", pais: "Estados Unidos",
         descripcion: "Ornamento nasal. Ornamento nasal de lámina de oro martillada, con una pieza central en forma de media luna y dos volutas laterales. El museo lo atribuye con reservas a Colombia y su cultura de origen no está confirmada.",
-        modelo: "nariguera_dorada", pos: new THREE.Vector3(-16, 0, -38), centroSala: new THREE.Vector3(-16, 0, -32)
+        modelo: "nariguera_dorada", pos: new THREE.Vector3(16, 0, -38), centroSala: new THREE.Vector3(16, 0, -32)
     },
     {
         id: 46, nombre: "Adorno nasal ", cultura: "Zenú, 1–1000 d. C.", museo: "The Metropolitan Museum of Art (Nueva York, EE. UU.)", pais: "Estados Unidos",
         descripcion: "Adorno nasal. Los adornos nasales se hicieron en multitud de formas y estilos a lo largo de milenios, y las figuras humanas en cerámica y metal muestran cómo se usaban. Los adornos largos y pesados con extremos anchos, como este, se colocan en el tabique nasal. Los de la región zenú, en el noroeste de Colombia, suelen hacerse con delicada filigrana fundida de elementos trenzados y en espiral.",
-        modelo: "adorno_nasal", pos: new THREE.Vector3(-11, 0, -38), centroSala: new THREE.Vector3(-16, 0, -32)
+        modelo: "adorno_nasal", pos: new THREE.Vector3(21, 0, -38), centroSala: new THREE.Vector3(16, 0, -32)
     },
     {
         id: 51, nombre: "Remate con forma de pájaro", cultura: "Zenú o sinú, siglos V–X ·", museo: "The Metropolitan Museum of Art (Nueva York, EE. UU.)", pais: "Estados Unidos",
         descripcion: "Remate con forma de pájaro. Remate de oro con forma de pájaro. El Met lo atribuye a la cultura zenú o sinú sin decidir entre ambas. Pendiente: el archivo fuente no trae descripción de esta pieza; se deja solo lo que dice la ficha.",
-        modelo: "remate_con_forma_de_pajaro", pos: new THREE.Vector3(-16, 0, -34), centroSala: new THREE.Vector3(-16, 0, -32)
+        modelo: "remate_con_forma_de_pajaro", pos: new THREE.Vector3(16, 0, -34), centroSala: new THREE.Vector3(16, 0, -32)
     },
     {
         id: 47, nombre: "Adorno para la oreja", cultura: "Zenú, 1–1000 d. C.", museo: "The Metropolitan Museum of Art (Nueva York, EE. UU.)", pais: "Estados Unidos",
         descripcion: "Adorno para la oreja. Adorno para la oreja hecho a la cera perdida. La pieza completa se modeló en cera en una sola etapa y parece filigrana, pero esos elementos en forma de alambre se construyeron en cera y luego se fundieron en metal. En la superficie de ambos lados se ven granos metálicos grandes, de forma arborescente, lo que sugiere que el molde se precalentó y el metal se enfrió lentamente.",
-        modelo: "adorno_para_la_oreja", pos: new THREE.Vector3(-22, 0, -32), centroSala: new THREE.Vector3(-16, 0, -32)
+        modelo: "adorno_para_la_oreja", pos: new THREE.Vector3(10, 0, -32), centroSala: new THREE.Vector3(16, 0, -32)
     },
     {
         id: 43, nombre: "Colgante Tolima", cultura: "Tolima siglos V-X", museo: "The Metropolitan Museum of Art (Nueva York, EE. UU.)", pais: "Estados Unidos",
         descripcion: "Colgante Tolima. Los tolima del valle del Magdalena hicieron durante siglos colgantes casi planos, de contornos nítidos y simétricos, con rasgos humanos y animales, que se llevaban al cuello colgados de cordones. Sus referencias animales (murciélagos, aves, serpientes) se han relacionado con el chamanismo.",
-        modelo: "colgante_tolima", pos: new THREE.Vector3(-22, 0, -28), centroSala: new THREE.Vector3(-16, 0, -32)
+        modelo: "colgante_tolima", pos: new THREE.Vector3(10, 0, -28), centroSala: new THREE.Vector3(16, 0, -32)
     },
     {
         id: 48, nombre: "Adorno para tocado", cultura: "Calima (Yotoco), 100 a. C.–700 d. C.", museo: "The Metropolitan Museum of Art (Nueva York, EE. UU.)", pais: "Estados Unidos",
         descripcion: "Adorno para tocado. Cinco rayos salen a cada lado de este adorno de tocado, alrededor de dos medias lunas centrales y de un rostro en alto relieve. Los rayos podrían imitar el plumaje de un tocado de plumas. Cada dos rayos llevan colgantes sujetos con pequeños alambres de oro, que aumentan de seis a ocho y a diez de arriba abajo; faltan tres en el rayo inferior derecho. Al moverse quien lo llevaba, los colgantes se balanceaban y tintineaban.",
-        modelo: "adorno_para_tocado", pos: new THREE.Vector3(-22, 0, -36), centroSala: new THREE.Vector3(-16, 0, -32)
+        modelo: "adorno_para_tocado", pos: new THREE.Vector3(10, 0, -36), centroSala: new THREE.Vector3(16, 0, -32)
     },
     {
         id: 49, nombre: "Cabeza de bastón de búho", cultura: "Zenú, 1–1000 d. C.", museo: "The Metropolitan Museum of Art (Nueva York, EE. UU.)", pais: "Estados Unidos",
         descripcion: "Cabeza de bastón de búho. Se cree que los remates de bastón de las tierras bajas del noroeste del Caribe colombiano se colocaban en bastones de rango o de oficio. Tienen una tapa en forma de dedal rematada con aves, animales locales y figuras humanas en tres dimensiones. Este büho posado en el borde tiene la cabeza ancha, girada en ángulo recto respecto al cuerpo, con ojos circulares y pico pronunciado, enmarcada por un elemento trenzado y coronada por una cresta estriada. El pecho es de filigrana calada fundida, en contraste con las alas pulidas.",
-        modelo: "cabeza_de_baston_de_buho", pos: new THREE.Vector3(-10, 0, -32), centroSala: new THREE.Vector3(-16, 0, -32)
+        modelo: "cabeza_de_baston_de_buho", pos: new THREE.Vector3(22, 0, -32), centroSala: new THREE.Vector3(16, 0, -32)
     },
     {
         id: 50, nombre: "Pectoral con cara", cultura: "Calima (Yotoco), siglos I–VII", museo: "The Metropolitan Museum of Art (Nueva York, EE. UU.)", pais: "Estados Unidos",
         descripcion: "Pectoral con cara. Un gran colgante nasal en forma de H oculta casi por completo el rostro en el centro de este pectoral con forma de riñón. Ambas formas son características del arte calima del período Yotoco, la segunda de tres sociedades (Ilama, Yotoco-Malagana y Sonso) que ocuparon sucesivamente el Valle del Cauca y que se conocen en conjunto como cultura calima.",
-        modelo: "pectoral_con_cara", pos: new THREE.Vector3(-10, 0, -36), centroSala: new THREE.Vector3(-16, 0, -32)
+        modelo: "pectoral_con_cara", pos: new THREE.Vector3(22, 0, -36), centroSala: new THREE.Vector3(16, 0, -32)
     },
     {
         id: 44, nombre: "Pinzas", cultura: "siglos V–X.", museo: "The Metropolitan Museum of Art (Nueva York, EE. UU.)", pais: "Estados Unidos",
         descripcion: "Pinzas de oro. Pinzas de oro rematadas en una figurita con tocado de puntas sobre una base en forma de media luna. El Met no las asigna a una cultura, solo a Colombia: la orfebrería incluía objetos de uso personal o cotidiano, no solo ornamentos.",
-        modelo: "pinzas", pos: new THREE.Vector3(-10, 0, -28), centroSala: new THREE.Vector3(-16, 0, -32)
+        modelo: "pinzas", pos: new THREE.Vector3(22, 0, -28), centroSala: new THREE.Vector3(16, 0, -32)
     },
 
     // --- SALA 5: DOCUMENTOS Y PERIÓDICOS ---
-    {
-        id: 52, nombre: "Pergamino 1", cultura: "", museo: "", pais: "",
-        descripcion: "Relato del pergamino 1: Se cree que este documento fue escrito por un cronista español en el siglo XVI... (Ficha por completar)",
-        modelo: "pergamino 1", pos: new THREE.Vector3(-5, 0, -36), centroSala: new THREE.Vector3(0, 0, -32)
+   {
+        id: 52, nombre: "Pergamino 1: REGISTRO DE AUSENCIA - METAL REFUNDIDO", cultura: "Sin confirmar", museo: "", pais: "",
+        descripcion: "Durante la Colonia y los siglos posteriores, miles de piezas de orfebrería ceremonial fueron fundidas en crisoles para convertirse en lingotes o moneda. Al transformarse el metal, desaparecieron para siempre la forma sagrada, la técnica de manufactura y el rastro de quienes la forjaron, dejando solo materia sin identidad e imposible de repatriar en su estado original.\n\nCuando una pieza ritual se fundía para acuñar moneda o vaciar lingotes en moldes rectangulares, se borraba toda su biografía material: se perdían los acabados a la cera perdida o en tumbaga, la iconografía simbólica y la relación con el territorio donde fue hallada. A diferencia de las obras conservadas en colecciones del exterior, el metal refundido ya no existe como objeto arqueológico identificable, lo que convierte esta pérdida en irreversible dentro de cualquier proceso de memoria o restitución patrimonial.",
+        modelo: "pergamino 1", pos: new THREE.Vector3(36, 0, -5), centroSala: new THREE.Vector3(32, 0, 0)
     },
     {
-        id: 53, nombre: "Pergamino 2", cultura: "", museo: "", pais: "",
-        descripcion: "Relato del pergamino 2: En los archivos de Indias se encontró una carta que menciona el trueque de estas piezas... (Ficha por completar)",
-        modelo: "pergamino 2", pos: new THREE.Vector3(-5, 0, -32), centroSala: new THREE.Vector3(0, 0, -32)
+        id: 53, nombre: "Pergamino 2: REGISTRO DE AUSENCIA - OFRENDAS SUMERGIDAS", cultura: "Sin confirmar", museo: "", pais: "",
+        descripcion: "Tanto en lagunas sagradas alteradas por intentos históricos de desagüe como en embarcaciones coloniales hundidas con cargamentos extraídos del territorio, una parte de la orfebrería precolombina quedó sepultada bajo el agua y el sedimento. Su ubicación incierta o el deterioro extremo la mantienen fuera del alcance de toda restitución física.\n\nA esta barrera material se suma la dificultad técnica y legal de intervenir sobre cuerpos de agua rituales o pecios históricos sin comprometer ecosistemas ni abrir disputas de jurisdicción. Así, estas ofrendas permanecen en un umbral silencioso: presentes en la memoria de los territorios y en los archivos de búsqueda, pero inaccesibles en su forma física.",
+        modelo: "pergamino 2", pos: new THREE.Vector3(32, 0, -5), centroSala: new THREE.Vector3(32, 0, 0)
     },
     {
-        id: 54, nombre: "Pergamino 3", cultura: "", museo: "", pais: "",
-        descripcion: "Relato del pergamino 3: La ruta del oro cambió para siempre cuando los barcos partieron hacia Europa... (Ficha por completar)",
-        modelo: "pergamino_3", pos: new THREE.Vector3(-5, 0, -28), centroSala: new THREE.Vector3(0, 0, -32)
+        id: 54, nombre: "Pergamino 3: REGISTRO DE AUSENCIA - PIEZA SIN PROCEDENCIA", cultura: "Sin confirmar", museo: "", pais: "",
+        descripcion: "Cuando una pieza es extraída sin excavación científica ni registro estratigráfico, ingresa a los catálogos internacionales sin lugar, fecha ni asociación cultural confirmada. El inventario conserva el peso del metal o una fotografía genérica, pero la historia del yacimiento y su sentido comunitario se borraron para siempre.\n\nSin procedencia verificable, resulta mucho más difícil demostrar el vínculo directo entre un objeto y una comunidad o un momento histórico preciso. La falta de trazabilidad debilita las reclamaciones patrimoniales y convierte a la obra en un fragmento aislado, desvinculado de la memoria viva de su origen.",
+        modelo: "pergamino_3", pos: new THREE.Vector3(28, 0, -5), centroSala: new THREE.Vector3(32, 0, 0)
     },
     {
-        id: 55, nombre: "Periódico 4", cultura: "", museo: "", pais: "",
-        descripcion: "Noticia del periódico 4: Hallazgo arqueológico revela la magnitud del saqueo en el siglo XIX. (Ficha por completar)",
-        modelo: "periodico_4", pos: new THREE.Vector3(5, 0, -36), centroSala: new THREE.Vector3(0, 0, -32)
+        id: 55, nombre: "CRÓNICA DE ARCHIVO - EL AUGE DE LA GUAQUERÍA Y LA DISPERSIÓN DEL PATRIMONIO", cultura: "", museo: "", pais: "",
+        descripcion: "En arqueología, el valor científico de una pieza reside en su estratigrafía: la profundidad, la orientación del cuerpo funerario y la asociación con cerámicas u otras ofrendas. Al excavar tumbas de pozo con herramientas rudimentarias y sin registro estratigráfico para extraer únicamente el metal precioso, se perdió para siempre la posibilidad de fechar los ajuares, reconstruir jerarquías sociales o vincular las obras con comunidades específicas.\n\nAntes de consolidarse marcos legales y controles efectivos de protección arqueológica, cuadrillas de excavadores abrieron miles de túmulos y tumbas en distintas regiones del país. A través de redes de intermediarios, gran parte de esos ajuares salió hacia colecciones privadas en Europa y Norteamérica, fragmentando un legado que hoy solo puede reconstruirse de forma parcial.",
+        modelo: "periodico_4", pos: new THREE.Vector3(36, 0, 5), centroSala: new THREE.Vector3(32, 0, 0)
     },
     {
-        id: 56, nombre: "Periódico 5", cultura: "", museo: "", pais: "",
-        descripcion: "Noticia del periódico 5: Subasta en Londres causa polémica por la venta de piezas precolombinas. (Ficha por completar)",
-        modelo: "periodico_5", pos: new THREE.Vector3(5, 0, -32), centroSala: new THREE.Vector3(0, 0, -32)
+        id: 56, nombre: "BOLETÍN DOCUMENTAL - ALERTAS EN SUBASTAS INTERNACIONALES", cultura: "", museo: "", pais: "",
+        descripcion: "Cuando un bien arqueológico aparece en el mercado internacional bajo etiquetas vagas como «colección privada europea adquirida antes de 1970» y carece de permisos de salida emitidos por el Estado colombiano, la vigilancia pública permite activar alertas tempranas. Gracias a este seguimiento documental, la Cancillería y el ICANH han logrado suspender lotes en subastas de París, Londres y Nueva York, abriendo procesos de verificación técnica para exigir su retorno al país.\n\nEn este trabajo de control resultan clave las investigaciones periodísticas, el análisis académico y las veedurías ciudadanas que revisan catálogos digitales de casas como Christie's, Sotheby's y Bonhams. Detectar a tiempo una pieza sin trazabilidad impide que pase a manos privadas y abre la puerta a gestiones diplomáticas y jurídicas antes de que se consolide una nueva venta.",
+        modelo: "periodico_5", pos: new THREE.Vector3(32, 0, 5), centroSala: new THREE.Vector3(32, 0, 0)
     },
     {
-        id: 57, nombre: "Periódico 6", cultura: "", museo: "", pais: "",
-        descripcion: "Noticia del periódico 6: Campaña internacional exige la repatriación del patrimonio colombiano. (Ficha por completar)",
-        modelo: "periodico_6", pos: new THREE.Vector3(5, 0, -28), centroSala: new THREE.Vector3(0, 0, -32)
+        id: 57, nombre: "SÍNTESIS JURÍDICA - ENTRE LA RECLAMACIÓN Y LA IRRETROACTIVIDAD", cultura: "", museo: "", pais: "",
+        descripcion: "El año 1970 marca una frontera legal decisiva en el derecho internacional del patrimonio: los convenios multilaterales vigentes obligan a restituir bienes exportados ilícitamente después de su entrada en vigor, pero no aplican de forma automática hacia el pasado. Por ello, respecto a las colecciones que salieron durante el siglo XIX o la primera mitad del siglo XX, las solicitudes de Colombia deben sustentarse mediante la diplomacia cultural, el derecho constitucional interno (artículos 63 y 72) y la cooperación bilateral entre Estados.\n\nRespaldada en la Constitución Política y en la Convención de la UNESCO de 1970, la Comisión Nacional contra el Tráfico Ilícito de Bienes Culturales —integrada por el Ministerio de las Culturas, el ICANH, la Cancillería, la Fiscalía y la Policía Nacional— mantiene gestiones activas en distintos países. El reto permanente consiste en equilibrar los límites de la irretroactividad jurídica con la defensa del patrimonio y la memoria histórica de las naciones de origen.",
+        modelo: "periodico_6", pos: new THREE.Vector3(28, 0, 5), centroSala: new THREE.Vector3(32, 0, 0)
     },
 
     // --- SALA 6: CONEXIÓN (ESPADA DE BOLÍVAR) ---
@@ -349,8 +349,8 @@ const PIEZAS_DATA = [
         id: 42, nombre: "Espada de Bolívar", cultura: "Época de la Independencia", museo: "Museo del Oro (Bogotá, Colombia)", pais: "Colombia",
         descripcion: "Pieza que conecta con el Museo del Oro.",
         modelo: "espada_de_bolivar", 
-        pos: new THREE.Vector3(16, 0, -32), 
-        centroSala: new THREE.Vector3(16, 0, -24) 
+        pos: new THREE.Vector3(0, 0, -32), 
+        centroSala: new THREE.Vector3(0, 0, -24) 
     }
 ];
 
@@ -369,22 +369,22 @@ const PERGAMINOS_DATA = [
         texto: "...pero mientras mirábamos hacia la leyenda, el verdadero oro seguía otro camino. Piezas fundidas para la ofrenda, hechas para quedarse en su tierra, terminaron cruzando el mar en silencio."
     },
     {
-        id: 3, sala: "Sala 3", pos: new THREE.Vector3(-36, 2.0, -25), 
+        id: 3, sala: "Sala 3", pos: new THREE.Vector3(-17, 2.0, -36), 
         img: 'modelos/Pergaminos/nota_3_la_salida.png',
         texto: "Unas salieron con sellos oficiales y firmas de cortesía; otras fueron arrancadas de la tierra sin permiso, convertidas en mercancía para vitrinas y colecciones privadas."
     },
     {
-        id: 4, sala: "Sala 4", pos: new THREE.Vector3(-12, 2.0, -32), 
+        id: 4, sala: "Sala 4", pos: new THREE.Vector3(20, 2.0, -32), 
         img: 'modelos/Pergaminos/nota_4_la_perdida_del_origen.png',
         texto: "Con el viaje perdieron el nombre de quien las creó, el sonido de su lengua y el lugar exacto donde debían descansar. Quedó el brillo del metal, pero se borró su origen."
     },
     {
-        id: 5, sala: "Sala 5", pos: new THREE.Vector3(-6, 2.0, -37), 
+        id: 5, sala: "Sala 5", pos: new THREE.Vector3(37, 2.0, -6), 
         img: 'modelos/Pergaminos/nota_5_lo_que_no_se_vio.png',
         texto: "Algunos buscaron durante siglos secar las aguas para rescatar lo que creían perdido. No notaron que lo que realmente se había vaciado no estaba bajo el lodo, sino en nuestra propia memoria."
     },
     {
-        id: 6, sala: "Sala 6", pos: new THREE.Vector3(22, 2.0, -37), 
+        id: 6, sala: "Sala 6", pos: new THREE.Vector3(6, 2.0, -37), 
         img: 'modelos/Pergaminos/nota_6_la_verdadera_laguna.png',
         texto: "Al final, esa es la verdadera laguna de Guatavita: no un fondo inalcanzable en las montañas, sino todas las vitrinas del mundo donde nuestro oro desapareció a plena vista."
     }
@@ -497,11 +497,11 @@ let estabaMostrandoInfo = false;
 function panelInfoVisible() {
     const pi = document.getElementById('panelInfo');
     const mc = document.getElementById('modalCarta');
-    const mp = document.getElementById('modalPergamino'); // <--- NUEVO: Verificar modal de pergamino
+    const mp = document.getElementById('modalPergamino');
     
     const piVisible = pi && pi.style.display && pi.style.display !== 'none';
     const mcVisible = mc && mc.style.display && mc.style.display !== 'none';
-    const mpVisible = mp && mp.style.display && mp.style.display !== 'none'; // <--- NUEVO
+    const mpVisible = mp && mp.style.display && mp.style.display !== 'none';
     
     return piVisible || mcVisible || mpVisible;
 }
@@ -524,8 +524,8 @@ function abrirPausa() {
     if (pi) pi.style.display = 'none';
     const mc = document.getElementById('modalCarta');
     if (mc) mc.style.display = 'none';
-    const mp = document.getElementById('modalPergamino'); // <--- NUEVO
-    if (mp) mp.style.display = 'none';                   // <--- NUEVO
+    const mp = document.getElementById('modalPergamino');
+    if (mp) mp.style.display = 'none';
 
     if (document.pointerLockElement) document.exitPointerLock();
     document.getElementById('pausa').style.display = 'flex';
@@ -557,8 +557,8 @@ function salirAlIntro() {
     if (pi) pi.style.display = 'none';
     const mc = document.getElementById('modalCarta');
     if (mc) mc.style.display = 'none';
-    const mp = document.getElementById('modalPergamino'); // <--- NUEVO
-    if (mp) mp.style.display = 'none';                   // <--- NUEVO
+    const mp = document.getElementById('modalPergamino');
+    if (mp) mp.style.display = 'none';
 
     document.getElementById('pausa').style.display = 'none';
     document.getElementById('intro').style.display = 'flex';

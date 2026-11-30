@@ -17,7 +17,7 @@ window.GestorSonido = class GestorSonido {
             'Sala1': new Audio('musica/Sala1/tesoro_quimbaya01.mp3'),
             'Sala2': new Audio('musica/Sala2/muisca.mp3'),
             'Sala3': new Audio('musica/Sala3/tairona.mp3'),
-            'Sala4': new Audio('musica/Sala4/sinu_y_calima.mp3'),
+            'Sala4': new Audio('musica/Sala4/sinu y calima.mp3'),
             'Sala5': new Audio('musica/Sala5/reflexion.mp3'),
             'Sala6': new Audio('musica/Sala6/conexion.mp3'),
             'Cafeteria': null, // Aquí puedes agregar la música de la cafetería en el futuro
@@ -41,12 +41,12 @@ window.GestorSonido = class GestorSonido {
         this.zonas = [
             { id: 'Sala1', minX: -40, maxX: -24, minZ: 12, maxZ: 40 },
             { id: 'Sala2', minX: -40, maxX: -24, minZ: -12, maxZ: 12 },
-            { id: 'Sala3', minX: -40, maxX: -24, minZ: -40, maxZ: -12 },
-            { id: 'Sala4', minX: -24, maxX: -8,  minZ: -40, maxZ: -24 },
-            { id: 'Sala5', minX: -8,  maxX: 8,   minZ: -40, maxZ: -24 },
-            { id: 'Sala6', minX: 8,   maxX: 24,  minZ: -40, maxZ: -24 },
+            { id: 'Bano1', minX: -40, maxX: -24, minZ: -40, maxZ: -12 },
+            { id: 'Sala3', minX: -24, maxX: -8,  minZ: -40, maxZ: -24 },
+            { id: 'Sala6', minX: -8,  maxX: 8,   minZ: -40, maxZ: -24 },
+            { id: 'Sala4', minX: 8,   maxX: 24,  minZ: -40, maxZ: -24 },
             { id: 'Cafeteria', minX: 24, maxX: 40, minZ: 12, maxZ: 40 },
-            { id: 'Bano1', minX: 24, maxX: 40, minZ: -12, maxZ: 12 },
+            { id: 'Sala5', minX: 24, maxX: 40, minZ: -12, maxZ: 12 },
             { id: 'Bano2', minX: 24, maxX: 40, minZ: -40, maxZ: -12 }
             // Si el jugador no está en ninguna de estas cajas, se asume que está en el 'Lobby' o pasillos.
         ];

@@ -12,6 +12,8 @@ window.matMuroExterior = new THREE.MeshStandardMaterial({ color: 0x2a2a2a, rough
 window.matVitrina = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.12, roughness: 0.05, metalness: 0, depthWrite: false });
 window.matPedestal = new THREE.MeshStandardMaterial({ color: 0x222222, roughness: 0.7 });
 window.matBoton = new THREE.MeshStandardMaterial({ color: 0xc9a227, roughness: 0.3, metalness: 0.8, emissive: 0x332200 });
+// Pared transparente dorada para las puertas bloqueadas
+window.matBarrera = new THREE.MeshStandardMaterial({ color: 0xffd700, transparent: true, opacity: 0.25, roughness: 0.1, metalness: 0.3, emissive: 0x664400, emissiveIntensity: 0.6, depthWrite: false });
 
 // ===== Materiales para decoración (cafetería y baños) =====
 window.matMadera      = new THREE.MeshStandardMaterial({ color: 0x6b4423, roughness: 0.75 });

@@ -21,17 +21,19 @@ window.crearMuseo = function(scene) {
         return mesh;
     }
 
-    function crearParedPuerta(x, z, w, d, esEjeX) {
+    function crearParedPuerta(x, z, w, d, esEjeX, desplazamiento = 0) {
         const anchoPuerta = 4;
         const altoPuerta = 4.5;
         const grosor = 0.4;
 
         if (esEjeX) {
-            const anchoLado = (w - anchoPuerta) / 2;
-            crearBox(anchoLado, window.PARED_H, grosor, x - (w / 2) + (anchoLado / 2), window.PARED_H / 2, z, window.matPared);
-            crearBox(anchoLado, window.PARED_H, grosor, x + (w / 2) - (anchoLado / 2), window.PARED_H / 2, z, window.matPared);
-            crearBox(anchoPuerta, window.PARED_H - altoPuerta, grosor, x, altoPuerta + (window.PARED_H - altoPuerta) / 2, z, window.matPared);
-            crearBox(anchoPuerta + 0.4, 0.3, grosor + 0.2, x, altoPuerta, z, window.matOro, false);
+            const cx = x + desplazamiento;
+            const anchoIzq = (cx - anchoPuerta / 2) - (x - w / 2);
+            const anchoDer = (x + w / 2) - (cx + anchoPuerta / 2);
+            if (anchoIzq > 0) crearBox(anchoIzq, window.PARED_H, grosor, x - (w / 2) + (anchoIzq / 2), window.PARED_H / 2, z, window.matPared);
+            if (anchoDer > 0) crearBox(anchoDer, window.PARED_H, grosor, x + (w / 2) - (anchoDer / 2), window.PARED_H / 2, z, window.matPared);
+            crearBox(anchoPuerta, window.PARED_H - altoPuerta, grosor, cx, altoPuerta + (window.PARED_H - altoPuerta) / 2, z, window.matPared);
+            crearBox(anchoPuerta + 0.4, 0.3, grosor + 0.2, cx, altoPuerta, z, window.matOro, false);
         } else {
             const anchoLado = (d - anchoPuerta) / 2;
             crearBox(grosor, window.PARED_H, anchoLado, x, window.PARED_H / 2, z - (d / 2) + (anchoLado / 2), window.matPared);
@@ -54,6 +56,63 @@ window.crearMuseo = function(scene) {
         mesh.position.set(x, y, z);
         mesh.rotation.y = rotY;
         scene.add(mesh);
+    }
+
+    function crearPanelPared(ruta, x, y, z, rotY, ancho, alto) {
+        const grupo = new THREE.Group();
+        grupo.position.set(x, y, z);
+        grupo.rotation.y = rotY;
+        const tex = new THREE.TextureLoader().load(ruta);
+        tex.anisotropy = 8;
+        const panel = new THREE.Mesh(new THREE.PlaneGeometry(ancho, alto), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
+        grupo.add(panel);
+        scene.add(grupo);
+    }
+
+    // Panel de texto generado con canvas (mismo estilo dorado de los paneles de imagen)
+    function crearPanelTexto(titulo, texto, x, y, z, rotY, ancho, alto) {
+        const cv = document.createElement('canvas');
+        cv.width = 512; cv.height = Math.round(512 * alto / ancho);
+        const ctx = cv.getContext('2d');
+        const margen = 40;
+        const anchoMax = cv.width - margen * 2;
+
+        function envolver(t) {
+            const palabras = t.split(' ');
+            const lineas = [];
+            let actual = '';
+            palabras.forEach(p => {
+                const prueba = actual ? actual + ' ' + p : p;
+                if (ctx.measureText(prueba).width > anchoMax && actual) {
+                    lineas.push(actual);
+                    actual = p;
+                } else {
+                    actual = prueba;
+                }
+            });
+            if (actual) lineas.push(actual);
+            return lineas;
+        }
+
+        ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+        let cy = 60;
+
+        ctx.fillStyle = '#f4d76a'; ctx.font = 'bold 42px Georgia';
+        envolver(titulo.toUpperCase()).forEach(l => { ctx.fillText(l, margen, cy); cy += 52; });
+
+        cy += 10;
+        ctx.fillStyle = '#c9a227'; ctx.fillRect(margen, cy, 80, 3);
+        cy += 25;
+
+        ctx.fillStyle = '#e8d9a8'; ctx.font = '25px Georgia';
+        envolver(texto).forEach(l => { ctx.fillText(l, margen, cy); cy += 36; });
+
+        const tex = new THREE.CanvasTexture(cv);
+        tex.anisotropy = 8;
+        const panel = new THREE.Mesh(new THREE.PlaneGeometry(ancho, alto), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
+        panel.position.set(x, y, z);
+        panel.rotation.y = rotY;
+        scene.add(panel);
     }
 
     // Luces: 1 punto por sala para no saturar el shader
@@ -405,15 +464,15 @@ window.crearMuseo = function(scene) {
 
     crearParedPuerta(-24, 26, 0.4, 28, false);
     crearParedPuerta(-24, 0, 0.4, 24, false);
-    crearParedPuerta(-24, -26, 0.4, 28, false);
+    crearBox(0.4, window.PARED_H, 28, -24, window.PARED_H / 2, -26, window.matPared);
     crearBox(16, window.PARED_H, 0.4, -32, window.PARED_H / 2, 12, window.matPared);
-    crearBox(16, window.PARED_H, 0.4, -32, window.PARED_H / 2, -12, window.matPared);
+    crearParedPuerta(-32, -12, 16, 0.4, true, 6);
 
     crearParedPuerta(24, 26, 0.4, 28, false);
     crearParedPuerta(24, 0, 0.4, 24, false);
-    crearParedPuerta(24, -26, 0.4, 28, false);
+    crearBox(0.4, window.PARED_H, 28, 24, window.PARED_H / 2, -26, window.matPared);
     crearBox(16, window.PARED_H, 0.4, 32, window.PARED_H / 2, 12, window.matPared);
-    crearBox(16, window.PARED_H, 0.4, 32, window.PARED_H / 2, -12, window.matPared);
+    crearParedPuerta(32, -12, 16, 0.4, true, -6);
 
     crearParedPuerta(-16, -24, 16, 0.4, true);
     crearParedPuerta(0, -24, 16, 0.4, true);
@@ -429,23 +488,20 @@ window.crearMuseo = function(scene) {
     // CARTELES DE LAS SALAS
     crearCartel("Sala 1", -23.7, 3.5, 26, Math.PI / 2);
     crearCartel("Sala 2", -23.7, 3.5, 0, Math.PI / 2);
-    crearCartel("Sala 3", -23.7, 3.5, -26, Math.PI / 2);
+    crearCartel("Baño 1", -26, 3.5, -11.7, 0);
     
-    // NUEVOS CARTELES INDICADORES PARA LA SALA 3
-    crearCartel("<- Sala 3", -23.7, 3.5, -10, Math.PI / 2); // En la pared de la Sala 2
-    crearCartel("<- Sala 3", -20, 3.5, -23.7, 0); // En la pared cerca de la Sala 4
 
-    crearCartel("Sala 4", -16, 3.5, -23.7, 0);
-    crearCartel("Sala 5", 0, 3.5, -23.7, 0);
-    crearCartel("Sala 6", 16, 3.5, -23.7, 0);
+    crearCartel("Sala 3", -16, 3.5, -23.7, 0);
+    crearCartel("Sala 6", 0, 3.5, -23.7, 0);
+    crearCartel("Sala 4", 16, 3.5, -23.7, 0);
     crearCartel("Cafetería", 23.7, 3.5, 26, -Math.PI / 2);
-    crearCartel("Baño 1", 23.7, 3.5, 0, -Math.PI / 2);
-    crearCartel("Baño 2", 23.7, 3.5, -26, -Math.PI / 2);
+    crearCartel("Sala 5", 23.7, 3.5, 0, -Math.PI / 2);
+    crearCartel("Baño 2", 26, 3.5, -11.7, 0);
 
-    addLuzSala(-32, 26); addLuzSala(-32, 0); addLuzSala(-32, -26);
+    addLuzSala(-32, 26); addLuzSala(-32, 0); addLuzBano(-32, -34);
     addLuzSala(-16, -32); addLuzSala(0, -32); addLuzSala(16, -32);
     addLuzCafe(32, 26);
-    addLuzBano(32, -6); addLuzBano(32, -30);
+    addLuzSala(32, 0); addLuzBano(32, -30);
     addLuzLobby(0, 30);
 
     // ============================================================
@@ -479,19 +535,19 @@ window.crearMuseo = function(scene) {
     // ============================================================
     //   DECORACIÓN BAÑO 1
     // ============================================================
-    crearPisoBano(32, 0, 16, 24);
-    crearCubiculoMejorado(38.5, -8, -Math.PI / 2, false);
-    crearCubiculoMejorado(38.5, -6, -Math.PI / 2, false);
-    crearCubiculoMejorado(38.5, 2, -Math.PI / 2, false);
-    crearCubiculoMejorado(38.5, 4, -Math.PI / 2, false);
-    crearUrinario(25.5, -8, Math.PI / 2);
-    crearUrinario(25.5, -5.5, Math.PI / 2);
-    crearUrinario(25.5, -3, Math.PI / 2);
-    crearLavaboMultiple(31, -10.5, 0, 3);
+    crearPisoBano(-32, -26, 16, 28);
+    crearCubiculoMejorado(-38.5, -36, Math.PI / 2, false);
+    crearCubiculoMejorado(-38.5, -34, Math.PI / 2, false);
+    crearCubiculoMejorado(-38.5, -26, Math.PI / 2, false);
+    crearCubiculoMejorado(-38.5, -24, Math.PI / 2, false);
+    crearUrinario(-25.5, -36, -Math.PI / 2);
+    crearUrinario(-25.5, -33.5, -Math.PI / 2);
+    crearUrinario(-25.5, -31, -Math.PI / 2);
+    crearLavaboMultiple(-31, -38.5, 0, 3);
     const espejoB1 = new THREE.Mesh(new THREE.BoxGeometry(3.5, 1.2, 0.05), window.matEspejo);
-    espejoB1.position.set(31, 1.8, -11.7); scene.add(espejoB1);
-    crearBoteBasura(38.5, -2);
-    crearPlanta(25.3, 10.5, 0.7);
+    espejoB1.position.set(-31, 1.8, -39.7); scene.add(espejoB1);
+    crearBoteBasura(-38.5, -30);
+    crearPlanta(-25.3, -17.5, 0.7);
 
     // ============================================================
     //   DECORACIÓN BAÑO 2
@@ -508,6 +564,89 @@ window.crearMuseo = function(scene) {
     espejoB2.position.set(32, 1.8, -39.7); scene.add(espejoB2);
     crearBoteBasura(38.5, -24);
     crearPlanta(25.3, -15.5, 0.7);
+
+    crearPanelPared('imagenes/Sala1/panel_1.png', -39.69, 3.3, 33, Math.PI / 2, 3.13, 4.7);
+    crearPanelPared('imagenes/Sala1/carta.png', -39.69, 3.3, 26, Math.PI / 2, 3.01, 4.4);
+    crearPanelPared('imagenes/Sala1/panel_2.png', -39.69, 3.3, 19, Math.PI / 2, 3.13, 4.7);
+
+    crearPanelPared('imagenes/Sala2/panel_1.png', -39.69, 3.3, 6, Math.PI / 2, 3.13, 4.7);
+    crearPanelPared('imagenes/Sala2/pergamino.png', -39.69, 3.3, 0, Math.PI / 2, 3.3, 4.4);
+    crearPanelPared('imagenes/Sala2/panel_2.png', -39.69, 3.3, -6, Math.PI / 2, 2.6, 4.7);
+
+    crearPanelPared('imagenes/Sala3/panel_1.png', -19.45, 3.3, -39.69, 0, 3.13, 4.7);
+    crearPanelPared('imagenes/Sala3/pergamino.png', -16, 3.8, -39.69, 0, 3.12, 2.73);
+    crearPanelPared('imagenes/Sala3/panel_2.png', -12.55, 3.3, -39.69, 0, 3.13, 4.7);
+
+    crearPanelPared('imagenes/Sala4/panel_1.png', 11.6, 3.3, -39.69, 0, 3.13, 4.7);
+    crearPanelPared('imagenes/Sala4/pergamino.png', 16, 3.8, -39.69, 0, 3.64, 2.75);
+    crearPanelPared('imagenes/Sala4/panel_2.png', 20.4, 3.3, -39.69, 0, 3.13, 4.7);
+    crearPanelPared('imagenes/Sala4/panel_3.png', 23.74, 3.3, -34, -Math.PI / 2, 3.13, 4.7);
+    // Pared izquierda de la Sala 4 (simétrica a panel_3)
+    crearPanelTexto(
+        'Oro en el exilio',
+        'Muchas de las piezas que hoy se exhiben en museos de Europa y América salieron de Colombia por compras, regalos diplomáticos y excavaciones sin control. Al cruzar el océano, dejaron de estar junto a las comunidades y los territorios que las hicieron.',
+        8.26, 3.3, -34, Math.PI / 2, 3.13, 4.7
+    );
+
+    crearPanelPared('imagenes/Sala5/panel_1.png', 34, 3.5, -11.74, 0, 3.13, 4.7);
+    crearPanelPared('imagenes/Sala5/panel_2.png', 39.69, 3.3, 0, -Math.PI / 2, 3.13, 4.7);
+    crearPanelPared('imagenes/Sala5/panel_3.png', 34, 3.5, 11.74, Math.PI, 3.13, 4.7);
+
+    crearPanelPared('imagenes/Sala6/panel_1.png', 0, 3.3, -39.69, 0, 3.13, 4.7);
+
+    // ============================================================
+    //   BARRERAS TRANSPARENTES (PUERTAS BLOQUEADAS)
+    // ============================================================
+    window.barreras = {};
+
+    function crearBarreraPuerta(id, x, z, rotY, linea1, linea2) {
+        const ancho = 4.2, alto = 4.5, grosor = 0.2;
+
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(ancho, alto, grosor), window.matBarrera);
+        mesh.position.set(x, alto / 2, z);
+        scene.add(mesh);
+
+        const cv = document.createElement('canvas');
+        cv.width = 512; cv.height = 128;
+        const ctx = cv.getContext('2d');
+        ctx.fillStyle = 'rgba(15,15,15,0.85)'; ctx.fillRect(0, 0, 512, 128);
+        ctx.strokeStyle = '#c9a227'; ctx.lineWidth = 4; ctx.strokeRect(4, 4, 504, 120);
+        ctx.fillStyle = '#f4d76a'; ctx.font = 'bold 38px Georgia'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(linea1, 256, 46);
+        ctx.fillStyle = '#e8d9a8'; ctx.font = '26px Georgia';
+        ctx.fillText(linea2, 256, 90);
+        const tex = new THREE.CanvasTexture(cv);
+        const cartel = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.9), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
+        cartel.position.set(x, 2.4, z + Math.cos(rotY) * 0.15);
+        cartel.rotation.y = rotY;
+        scene.add(cartel);
+
+        const col = {
+            minX: x - ancho / 2, maxX: x + ancho / 2,
+            minZ: z - grosor / 2, maxZ: z + grosor / 2,
+            minY: 0, maxY: alto
+        };
+        colisiones.push(col);
+
+        window.barreras[id] = { mesh: mesh, cartel: cartel, col: col, abierta: false };
+    }
+
+    // Devuelve true solo si la barrera se acaba de abrir
+    window.abrirBarrera = function(id) {
+        const b = window.barreras[id];
+        if (!b || b.abierta) return false;
+        b.abierta = true;
+        scene.remove(b.mesh);
+        scene.remove(b.cartel);
+        const idx = colisiones.indexOf(b.col);
+        if (idx >= 0) colisiones.splice(idx, 1);
+        return true;
+    };
+
+    // Sala 6: se abre con 5 fragmentos (los de las salas 1 a 5)
+    crearBarreraPuerta('sala6', 0, -23.5, 0, 'Sala bloqueada', 'Reúne los 5 fragmentos anteriores');
+    // Salida principal: se abre con los 6 fragmentos
+    crearBarreraPuerta('salida', 0, 39.5, Math.PI, 'Salida bloqueada', 'Completa el pergamino (6/6)');
 
     return colisiones;
 };
