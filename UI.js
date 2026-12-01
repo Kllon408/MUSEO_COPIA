@@ -132,18 +132,39 @@ window.actualizarBarreras = function(recolectados) {
     }
 };
 
+// --- SECRETOS: 6 pergaminos + 1 de la Espada de Bolívar = 7 ---
+window.TOTAL_SECRETOS = 7;
+
+// La espada se guarda aparte para no alterar la lógica de pergaminos y barreras
+window.espadaDescubierta = function() {
+    return sessionStorage.getItem('espadaDescubierta') === '1';
+};
+
+window.contarPergaminos = function() {
+    return (JSON.parse(sessionStorage.getItem('pergaminosRecolectados')) || []).length;
+};
+
+window.contarSecretos = function() {
+    return window.contarPergaminos() + (window.espadaDescubierta() ? 1 : 0);
+};
+
 window.actualizarContadorPergaminos = function() {
-    // CAMBIO: Leer desde sessionStorage
     const recolectados = JSON.parse(sessionStorage.getItem('pergaminosRecolectados')) || [];
     window.actualizarBarreras(recolectados);
+
+    const secretos = window.contarSecretos();
     const hud = document.getElementById('hud-pergaminos');
     if (hud) {
-        if (recolectados.length >= 6) {
-            hud.textContent = "¡Pergamino Completo (6/6)!";
+        if (secretos >= window.TOTAL_SECRETOS) {
+            hud.textContent = `¡Has descubierto la verdad (${secretos}/${window.TOTAL_SECRETOS})!`;
             hud.style.color = "#00ff00";
             hud.style.borderColor = "#00ff00";
+            hud.style.textShadow = "0 0 5px #00ff00";
         } else {
-            hud.textContent = `Pergamino incompleto (${recolectados.length}/6)`;
+            hud.textContent = `Secretos descubiertos (${secretos}/${window.TOTAL_SECRETOS})`;
+            hud.style.color = "#ffd700";
+            hud.style.borderColor = "#ffd700";
+            hud.style.textShadow = "0 0 5px #ffd700";
         }
     }
 };
@@ -154,6 +175,12 @@ window.mostrarInfo = function(piezaData) {
         document.getElementById('tituloCarta').textContent = piezaData.nombre;
         document.getElementById('imgCarta').src = 'modelos/Sala6/carta_museo_del_oro.png'; 
         modalCarta.style.display = 'flex';
+
+        // Abrir la carta de la Espada de Bolívar suma el 7º secreto
+        if (!window.espadaDescubierta()) {
+            sessionStorage.setItem('espadaDescubierta', '1');
+            window.actualizarContadorPergaminos();
+        }
     } else {
         document.getElementById('infoTitulo').textContent = piezaData.nombre;
         document.getElementById('infoCult').textContent = `Cultura: ${piezaData.cultura}`;

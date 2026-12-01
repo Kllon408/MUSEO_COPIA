@@ -560,6 +560,10 @@ function salirAlIntro() {
     const mp = document.getElementById('modalPergamino');
     if (mp) mp.style.display = 'none';
 
+    cancelarMensajeLobby();
+    ocultarAvisoCentro();
+    dentroSala6 = false;
+
     document.getElementById('pausa').style.display = 'none';
     document.getElementById('intro').style.display = 'flex';
     document.getElementById('salir').style.display = 'none';
@@ -580,6 +584,7 @@ document.getElementById('btnEntrar').addEventListener('click', () => {
     if (gestorSonido) gestorSonido.iniciar();
 
     bloquearPuntero();
+    iniciarMensajeLobby();
 });
 
 document.getElementById('salir').addEventListener('click', salirAlIntro);
@@ -616,6 +621,100 @@ document.addEventListener('click', (e) => {
 });
 
 // ==========================================
+// MENSAJE DE INMERSIÓN EN EL LOBBY (MÁQUINA DE ESCRIBIR)
+// ==========================================
+const TEXTO_LOBBY = "Las piezas están aquí... pero su historia se ha fragmentado. Encuentra los 6 pedazos de la verdad para descubrir qué pasó con la Espada de Bolívar.";
+const VELOCIDAD_ESCRITURA = 45;   // ms por letra
+const TIEMPO_LECTURA_LOBBY = 6000; // ms visible tras terminar de escribir
+let divLobby = null;
+let timerLobby = null;
+
+function cancelarMensajeLobby() {
+    if (timerLobby) { clearTimeout(timerLobby); timerLobby = null; }
+    if (divLobby) { divLobby.remove(); divLobby = null; }
+}
+
+function iniciarMensajeLobby() {
+    cancelarMensajeLobby();
+
+    const div = document.createElement('div');
+    div.id = 'mensajeLobby';
+    // Esquina superior izquierda, justo debajo del HUD de controles
+    div.style.cssText = 'position:fixed; top:115px; left:10px; max-width:340px; z-index:6;' +
+        'color:#e8d9a8; background:rgba(0,0,0,0.6); border:1px solid #c9a227; border-radius:5px;' +
+        'padding:10px 15px; font:italic 15px/1.5 Georgia,serif; pointer-events:none;' +
+        'text-shadow:0 0 8px rgba(201,162,39,0.5); opacity:1; transition:opacity 1.5s;';
+    document.body.appendChild(div);
+    divLobby = div;
+
+    let i = 0;
+    const escribir = () => {
+        if (divLobby !== div) return; // cancelado
+        i++;
+        div.textContent = TEXTO_LOBBY.slice(0, i);
+        if (i < TEXTO_LOBBY.length) {
+            timerLobby = setTimeout(escribir, VELOCIDAD_ESCRITURA);
+        } else {
+            timerLobby = setTimeout(() => {
+                if (divLobby !== div) return;
+                div.style.opacity = '0';
+                timerLobby = setTimeout(() => {
+                    if (divLobby === div) { div.remove(); divLobby = null; timerLobby = null; }
+                }, 1500);
+            }, TIEMPO_LECTURA_LOBBY);
+        }
+    };
+    escribir();
+}
+
+// ==========================================
+// AVISO CENTRAL TEMPORAL + PISTA DE LA SALA 6
+// ==========================================
+const ZONA_SALA6 = { minX: -8, maxX: 8, minZ: -40, maxZ: -24 };
+const TEXTO_SALA6 = "Sientes que los fragmentos que llevas resuenan con algo en esta sala...";
+let dentroSala6 = false;
+let divAvisoCentro = null;
+let timerAvisoCentro = null;
+
+function ocultarAvisoCentro() {
+    if (timerAvisoCentro) { clearTimeout(timerAvisoCentro); timerAvisoCentro = null; }
+    if (divAvisoCentro) { divAvisoCentro.remove(); divAvisoCentro = null; }
+}
+
+function mostrarAvisoCentro(texto, duracion) {
+    ocultarAvisoCentro();
+    const div = document.createElement('div');
+    div.style.cssText = 'position:fixed; top:38%; left:50%; transform:translate(-50%,-50%);' +
+        'max-width:560px; text-align:center; z-index:150; pointer-events:none;' +
+        'color:#e8d9a8; font:italic 20px/1.5 Georgia,serif; padding:14px 24px;' +
+        'background:rgba(0,0,0,0.45); border-radius:8px;' +
+        'text-shadow:0 0 12px rgba(230,198,92,0.7); opacity:0; transition:opacity 1.5s;';
+    div.textContent = texto;
+    document.body.appendChild(div);
+    divAvisoCentro = div;
+
+    setTimeout(() => { if (divAvisoCentro === div) div.style.opacity = '1'; }, 30);
+    timerAvisoCentro = setTimeout(() => {
+        if (divAvisoCentro !== div) return;
+        div.style.opacity = '0';
+        timerAvisoCentro = setTimeout(() => {
+            if (divAvisoCentro === div) { div.remove(); divAvisoCentro = null; timerAvisoCentro = null; }
+        }, 1500);
+    }, duracion || 4500);
+}
+
+function verificarEntradaSala6() {
+    const p = jugador.pos;
+    const dentro = p.x >= ZONA_SALA6.minX && p.x <= ZONA_SALA6.maxX &&
+                   p.z >= ZONA_SALA6.minZ && p.z <= ZONA_SALA6.maxZ;
+    // Solo al cruzar el umbral y mientras falten pergaminos (la espada no cuenta aquí)
+    if (dentro && !dentroSala6 && jugador.enJuego && window.contarPergaminos() < 6) {
+        mostrarAvisoCentro(TEXTO_SALA6, 4500);
+    }
+    dentroSala6 = dentro;
+}
+
+// ==========================================
 // BUCLE DE ANIMACIÓN
 // ==========================================
 const reloj = new THREE.Clock();
@@ -649,6 +748,7 @@ function animar() {
     }
 
     jugador.actualizar(dt);
+    verificarEntradaSala6();
 
     if (gestorSonido) {
         gestorSonido.actualizar(jugador.pos.x, jugador.pos.z, dt);
