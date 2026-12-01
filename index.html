@@ -2,29 +2,57 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
     <title>Tesoro fuera de casa</title>
+
+    <!-- Detección de dispositivo táctil (se ejecuta antes que todo lo demás).
+         Para pruebas: añade ?movil=1 o ?pc=1 a la URL para forzar un modo. -->
+    <script>
+        (function () {
+            var params = new URLSearchParams(window.location.search);
+            var tactil = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+            var mq = function (q) { return !!(window.matchMedia && window.matchMedia(q).matches); };
+            var esMovil = tactil && (mq('(pointer: coarse)') || mq('(hover: none)'));
+            if (params.get('movil') === '1') esMovil = true;
+            if (params.get('pc') === '1') esMovil = false;
+            window.ES_MOVIL = esMovil;
+            if (esMovil) document.documentElement.classList.add('movil');
+        })();
+    </script>
+
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { overflow: hidden; background-color: #000; font-family: 'Georgia', serif; }
-        canvas { display: block; width: 100vw; height: 100vh; }
-        
+        html, body {
+            height: 100%; overflow: hidden; background-color: #000; font-family: 'Georgia', serif;
+            overscroll-behavior: none; touch-action: none;
+            -webkit-user-select: none; user-select: none;
+            -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+        }
+        canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; }
+
+        /* ================= INTRO ================= */
         #intro {
             position: fixed; inset: 0; background: radial-gradient(circle, #1a1408, #0a0908);
             display: flex; flex-direction: column; align-items: center; justify-content: center;
             color: #e8d9a8; z-index: 10; text-align: center; padding: 2rem;
+            overflow-y: auto; touch-action: pan-y;
         }
         #intro h1 { color: #e6c65c; font-size: 3rem; margin-bottom: 1rem; text-shadow: 0 0 20px rgba(201,162,39,0.5); }
         #intro p { max-width: 600px; margin-bottom: 2rem; line-height: 1.6; }
-        #btnEntrar { padding: 1rem 3rem; background: #c9a227; color: #000; border: none; border-radius: 5px; font-size: 1.2rem; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        #introMovil { display: none; font-size: 0.85rem; color: #9a8a5a; margin-bottom: 1.2rem !important; }
+        html.movil #introMovil { display: block; }
+        #btnEntrar { padding: 1rem 3rem; min-height: 48px; background: #c9a227; color: #000; border: none; border-radius: 5px; font-size: 1.2rem; cursor: pointer; font-weight: bold; transition: 0.3s; }
         #btnEntrar:hover { background: #e6c65c; transform: scale(1.05); }
-        
+
+        /* ================= HUD ================= */
         #hud { position: fixed; top: 10px; left: 10px; color: #c9a227; background: rgba(0,0,0,0.6); padding: 10px 15px; border-radius: 5px; display: none; font-size: 14px; pointer-events: none; z-index: 5; border: 1px solid #c9a227; }
-        
-        #hud-pergaminos { 
-            position: fixed; top: 10px; right: 100px; color: #ffd700; 
-            background: rgba(0,0,0,0.8); padding: 10px 15px; border-radius: 5px; 
-            display: none; font-size: 14px; pointer-events: none; z-index: 5; 
+
+        #hud-pergaminos {
+            position: fixed; top: 10px; right: 100px; color: #ffd700;
+            background: rgba(0,0,0,0.8); padding: 10px 15px; border-radius: 5px;
+            display: none; font-size: 14px; pointer-events: none; z-index: 5;
             border: 1px solid #ffd700; text-shadow: 0 0 5px #ffd700; font-weight: bold;
         }
 
@@ -37,24 +65,129 @@
 
         #salir { position: fixed; top: 10px; right: 10px; padding: 8px 15px; background: #c9a227; color: #000; border: none; border-radius: 5px; cursor: pointer; display: none; z-index: 5; font-weight: bold; }
         #cross { position: fixed; top: 50%; left: 50%; width: 6px; height: 6px; background: rgba(255,255,255,0.8); border-radius: 50%; transform: translate(-50%, -50%); display: none; z-index: 5; }
-        
+
+        /* ================= PANEL DE PIEZAS ================= */
         #panelInfo {
             position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
             background: rgba(10, 10, 10, 0.95); border: 2px solid #c9a227; border-radius: 10px;
-            padding: 20px; color: #e8d9a8; max-width: 400px; display: none; z-index: 100;
+            padding: 20px; color: #e8d9a8; width: 400px; max-width: 92vw; max-height: 85vh;
+            overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch;
+            display: none; z-index: 100;
             text-align: center; font-family: 'Georgia', serif; box-shadow: 0 0 20px rgba(201,162,39,0.3);
         }
         #panelInfo h2 { color: #e6c65c; margin-bottom: 10px; }
         #panelInfo .cult { font-size: 14px; color: #9a8a5a; }
         #panelInfo .mus { font-size: 14px; margin-bottom: 10px; }
         #panelInfo .desc { font-size: 14px; line-height: 1.5; }
-        #panelInfo button { margin-top: 15px; padding: 8px 16px; background: #c9a227; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
-    
+        #panelInfo button { margin-top: 15px; padding: 10px 22px; min-width: 44px; min-height: 44px; background: #c9a227; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 15px; }
+
+        /* ================= MODALES (CARTA Y PERGAMINO) ================= */
+        .modal-museo {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            display: none; z-index: 100; flex-direction: column; align-items: center;
+            text-align: center; font-family: 'Georgia', serif; color: #e8d9a8;
+            border-radius: 10px; max-width: 92vw; max-height: 92vh;
+            overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch;
+        }
+        #modalCarta {
+            background: rgba(10, 10, 10, 0.95); border: 2px solid #c9a227; padding: 20px;
+            box-shadow: 0 0 20px rgba(201,162,39,0.3);
+        }
+        #modalCarta h2 { color: #e6c65c; margin-bottom: 15px; }
+        #modalCarta img { max-width: 70vw; max-height: 60vh; border: 2px solid #333; border-radius: 5px; object-fit: contain; }
+        #modalPergamino {
+            background: rgba(15, 12, 8, 0.98); border: 2px solid #a87b32; padding: 30px;
+            box-shadow: 0 0 30px rgba(168,123,50,0.5); width: 80vw;
+            background-image: url('data:image/svg+xml;utf8,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100" height="100" filter="url(%23noise)" opacity="0.1"/></svg>');
+        }
+        #modalPergamino h2 { color: #d4af37; margin-bottom: 20px; font-size: 28px; }
+        #modalPergamino img { max-width: 50vw; max-height: 50vh; border: 2px solid #5a3d23; border-radius: 5px; object-fit: contain; margin-bottom: 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.5); }
+        #modalPergamino p { font-size: 16px; line-height: 1.6; max-width: 600px; font-style: italic; color: #d1c7b8; margin-bottom: 20px; }
+        .modal-botones { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; margin-top: 20px; }
+        .btn-tactil { min-width: 44px; min-height: 44px; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 16px; font-weight: bold; font-family: inherit; }
+        .btn-dorado { background: #c9a227; color: #000; border: none; font-size: 20px; }
+        .btn-oscuro { background: #444; color: #e8d9a8; border: 1px solid #c9a227; font-weight: normal; }
+        .btn-pergamino { background: #a87b32; color: #000; border: none; }
+
+        /* ================= OTROS ================= */
         #cargando {
             position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
             color: #e6c65c; background: rgba(0,0,0,0.85); border: 1px solid #c9a227;
             padding: 20px 30px; border-radius: 8px; font-family: Georgia, serif;
-            z-index: 50; display: none; text-align: center; font-size: 16px;
+            z-index: 50; display: none; text-align: center; font-size: 16px; max-width: 90vw;
+        }
+
+        /* ================= CONTROLES TÁCTILES ================= */
+        #controlesTactiles { display: none; }
+        #joystick {
+            position: fixed; z-index: 20; width: 130px; height: 130px; border-radius: 50%;
+            left: calc(28px + env(safe-area-inset-left, 0px));
+            bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+            background: rgba(0,0,0,0.35); border: 2px solid rgba(201,162,39,0.7);
+            touch-action: none;
+        }
+        #joystickKnob {
+            position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px;
+            border-radius: 50%; background: rgba(201,162,39,0.8); border: 2px solid #e6c65c;
+            pointer-events: none; will-change: transform;
+        }
+        #btnCorrer {
+            position: fixed; z-index: 20; width: 76px; height: 76px; border-radius: 50%;
+            right: calc(28px + env(safe-area-inset-right, 0px));
+            bottom: calc(44px + env(safe-area-inset-bottom, 0px));
+            display: flex; align-items: center; justify-content: center;
+            font: bold 12px Georgia, serif; letter-spacing: 1px; color: #e8d9a8;
+            background: rgba(0,0,0,0.4); border: 2px solid rgba(201,162,39,0.7);
+            touch-action: none;
+        }
+        #btnCorrer.activo { background: rgba(201,162,39,0.8); color: #000; }
+
+        #btnPausaMovil {
+            display: none; position: fixed; z-index: 20; align-items: center; justify-content: center;
+            top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(84px + env(safe-area-inset-right, 0px));
+            width: 48px; height: 44px; font-size: 18px; color: #000;
+            background: #c9a227; border: none; border-radius: 5px; font-weight: bold;
+        }
+
+        #hintTactil {
+            display: none; position: fixed; z-index: 6; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+            transform: translateX(-50%); pointer-events: none; white-space: nowrap;
+            color: #e8d9a8; background: rgba(0,0,0,0.55); border: 1px solid rgba(201,162,39,0.6);
+            border-radius: 20px; padding: 6px 14px; font-size: 13px; transition: opacity 1s;
+        }
+
+        /* ================= AJUSTES PARA MÓVIL ================= */
+        html.movil #cross { display: none !important; }
+        html.movil #hud {
+            top: calc(8px + env(safe-area-inset-top, 0px)); left: calc(8px + env(safe-area-inset-left, 0px));
+            font-size: 11px; line-height: 1.4; padding: 6px 10px; max-width: 44vw;
+        }
+        html.movil #hud-pergaminos, html.movil #hud-piezas {
+            right: calc(8px + env(safe-area-inset-right, 0px)); font-size: 12px; padding: 6px 10px;
+            max-width: 62vw; text-align: right;
+        }
+        html.movil #hud-pergaminos { top: calc(60px + env(safe-area-inset-top, 0px)); }
+        html.movil #hud-piezas { top: calc(96px + env(safe-area-inset-top, 0px)); }
+        html.movil #salir {
+            top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(8px + env(safe-area-inset-right, 0px));
+            min-height: 44px; min-width: 64px; padding: 8px 14px; font-size: 14px;
+        }
+        html.movil #panelInfo { top: 45%; max-height: 70vh; font-size: 15px; }
+        html.movil .modal-museo { top: 45%; max-height: 74vh; }
+
+        /* Pantallas pequeñas (también ventanas estrechas de PC) */
+        @media (max-width: 700px), (max-height: 500px) {
+            #intro { padding: 1.2rem; justify-content: flex-start; }
+            #intro h1 { font-size: 2rem; }
+            #intro p { font-size: 0.95rem; margin-bottom: 1rem; }
+            #modalCarta { padding: 14px; }
+            #modalCarta h2 { font-size: 18px; margin-bottom: 10px; }
+            #modalCarta img { max-width: 80vw; max-height: 40vh; }
+            #modalPergamino { padding: 16px; width: 92vw; }
+            #modalPergamino h2 { font-size: 20px; margin-bottom: 10px; }
+            #modalPergamino img { max-width: 70vw; max-height: 32vh; margin-bottom: 10px; }
+            #modalPergamino p { font-size: 14px; margin-bottom: 12px; }
+            .modal-botones { margin-top: 12px; }
         }
     </style>
 
@@ -79,35 +212,45 @@
 </head>
 <body>
     <canvas id="c"></canvas>
-    
+
     <div id="intro">
         <h1>Tesoro fuera de casa</h1>
         <p>Un recorrido por el oro perdido... pero al final del camino, una espada guarda la verdad.</p>
+        <p id="introMovil">Consejo: para una mejor experiencia, gira tu dispositivo en horizontal.</p>
         <button id="btnEntrar">Entrar al Museo</button>
     </div>
 
+    <!-- El texto de este HUD cambia dinámicamente en móvil (ver UI.js) -->
     <div id="hud">
         <b>WASD / Flechas</b> para moverse<br>
         <b>Shift</b> para correr<br>
         <b>Ratón</b> para mirar<br>
         <b>P</b> para pausa
     </div>
-    
+
     <!-- CONTADOR DE SECRETOS (6 pergaminos + Espada de Bolívar) -->
     <div id="hud-pergaminos">Secretos descubiertos (0/7)</div>
     <!-- CONTADOR DE PIEZAS DE ORO EXAMINADAS -->
     <div id="hud-piezas">Piezas examinadas (0/41)</div>
-    
+
     <button id="salir">Salir</button>
     <div id="cross"></div>
     <div id="cargando">Cargando piezas... 0/0</div>
 
+    <!-- CONTROLES TÁCTILES (solo se muestran en móvil/tablet mientras se juega) -->
+    <div id="controlesTactiles">
+        <div id="joystick"><div id="joystickKnob"></div></div>
+        <div id="btnCorrer">CORRER</div>
+    </div>
+    <button id="btnPausaMovil" aria-label="Pausa">&#10074;&#10074;</button>
+    <div id="hintTactil">&#128070; Toca un objeto para examinarlo</div>
+
     <div id="pausa" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:200; align-items:center; justify-content:center;">
-        <div style="background:rgba(10,10,10,0.97); border:2px solid #c9a227; border-radius:10px; padding:35px 50px; text-align:center; color:#e8d9a8; position:relative; min-width:260px; font-family:Georgia,serif;">
-            <button id="pausaCerrar" style="position:absolute; top:6px; right:12px; background:none; border:none; color:#c9a227; font-size:26px; cursor:pointer; font-weight:bold; line-height:1;">×</button>
+        <div style="background:rgba(10,10,10,0.97); border:2px solid #c9a227; border-radius:10px; padding:35px 50px; text-align:center; color:#e8d9a8; position:relative; min-width:260px; max-width:90vw; font-family:Georgia,serif;">
+            <button id="pausaCerrar" style="position:absolute; top:2px; right:6px; width:44px; height:44px; background:none; border:none; color:#c9a227; font-size:28px; cursor:pointer; font-weight:bold; line-height:1;">×</button>
             <h2 style="color:#e6c65c; margin-bottom:22px; font-size:24px;">Pausa</h2>
-            <button id="pausaContinuar" style="display:block; width:100%; padding:10px; margin-bottom:10px; background:#c9a227; color:#000; border:none; border-radius:5px; cursor:pointer; font-weight:bold; font-size:16px;">Continuar</button>
-            <button id="pausaSalir" style="display:block; width:100%; padding:10px; background:#444; color:#e8d9a8; border:1px solid #c9a227; border-radius:5px; cursor:pointer; font-weight:bold; font-size:16px;">Salir</button>
+            <button id="pausaContinuar" style="display:block; width:100%; min-height:44px; padding:10px; margin-bottom:10px; background:#c9a227; color:#000; border:none; border-radius:5px; cursor:pointer; font-weight:bold; font-size:16px;">Continuar</button>
+            <button id="pausaSalir" style="display:block; width:100%; min-height:44px; padding:10px; background:#444; color:#e8d9a8; border:1px solid #c9a227; border-radius:5px; cursor:pointer; font-weight:bold; font-size:16px;">Salir</button>
         </div>
     </div>
 

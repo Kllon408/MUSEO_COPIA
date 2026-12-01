@@ -6,6 +6,13 @@ window.GestorSonido = class GestorSonido {
         this.velocidadFade = 1.5; 
         
         this.zonaActual = null;
+        this.audiosDesbloqueados = false;
+
+        // iOS ignora audio.volume (siempre vale 1): en ese caso no se pueden hacer fundidos
+        this.volumenSoportado = (() => {
+            try { const a = new Audio(); a.volume = 0.5; return a.volume === 0.5; }
+            catch (e) { return true; }
+        })();
         this.zonaObjetivo = null;
         this.estaPausado = false;
 
@@ -55,8 +62,30 @@ window.GestorSonido = class GestorSonido {
     // Esta función se llama justo cuando el jugador hace clic en "Entrar al Museo"
     iniciar() {
         this.estaPausado = false;
+        this.desbloquearAudios();
         // Actualizamos inmediatamente para saber dónde está el jugador al entrar
         this.actualizarZona(0, 35); 
+    }
+
+    // En móvil, el navegador solo deja reproducir audio que se haya "activado" con un toque.
+    // Se activan todos los audios al pulsar "Entrar al Museo" para que luego puedan sonar al cambiar de sala.
+    desbloquearAudios() {
+        if (!window.ES_MOVIL || this.audiosDesbloqueados) return;
+        this.audiosDesbloqueados = true;
+        for (const key in this.audios) {
+            const a = this.audios[key];
+            if (!a) continue;
+            a.muted = true;
+            const p = a.play();
+            if (p && typeof p.then === 'function') {
+                p.then(() => {
+                    if (key !== this.zonaObjetivo) { a.pause(); a.currentTime = 0; }
+                    a.muted = false;
+                }).catch(() => { a.muted = false; this.audiosDesbloqueados = false; });
+            } else {
+                a.muted = false;
+            }
+        }
     }
 
     pausar() {
@@ -107,6 +136,15 @@ window.GestorSonido = class GestorSonido {
         if (this.estaPausado) return;
 
         this.actualizarZona(x, z);
+
+        // Sin control de volumen (iOS): solo se pausan las pistas de otras salas
+        if (!this.volumenSoportado) {
+            for (const key in this.audios) {
+                const a = this.audios[key];
+                if (a && key !== this.zonaObjetivo && !a.paused) a.pause();
+            }
+            return;
+        }
 
         // Lógica de Fade In / Fade Out (Transiciones suaves)
         for (const key in this.audios) {

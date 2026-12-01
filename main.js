@@ -7,7 +7,11 @@ if (typeof THREE === 'undefined') {
     throw new Error('THREE no cargado');
 }
 
-const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
+// Modo táctil (se detecta en index.html)
+const MOVIL = !!window.ES_MOVIL;
+
+// En móvil se desactiva el antialiasing para ahorrar GPU
+const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: !MOVIL, powerPreference: 'high-performance' });
 
 // ==========================================
 // DETECCIÓN DE GPU Y CALIDAD ADAPTATIVA
@@ -33,9 +37,14 @@ if (SIN_GPU) {
     document.body.appendChild(aviso);
 }
 
-const ESCALA_MAX = SIN_GPU ? 0.75 : Math.min(window.devicePixelRatio || 1, 1.5);
-const ESCALA_MIN = 0.4;
-let escala = ESCALA_MAX;
+// Sombras desactivadas en móvil y sin GPU
+const SOMBRAS = !SIN_GPU && !MOVIL;
+// Calidad adaptativa: en móvil se parte de una resolución más baja y umbrales de FPS más realistas
+const ESCALA_MAX = SIN_GPU ? 0.75 : Math.min(window.devicePixelRatio || 1, MOVIL ? 1.25 : 1.5);
+const ESCALA_MIN = MOVIL ? 0.5 : 0.4;
+const FPS_BAJO = MOVIL ? 35 : 40;
+const FPS_ALTO = MOVIL ? 55 : 58;
+let escala = MOVIL ? Math.min(ESCALA_MAX, 1.0) : ESCALA_MAX;
 let acumTiempo = 0, acumFrames = 0, intervalosOmitidos = 2;
 
 function aplicarEscala() {
@@ -50,10 +59,10 @@ function monitorear(delta) {
     const fps = acumFrames / acumTiempo;
     acumTiempo = 0; acumFrames = 0;
     if (intervalosOmitidos > 0) { intervalosOmitidos--; return; }
-    if (fps < 40 && escala > ESCALA_MIN) {
+    if (fps < FPS_BAJO && escala > ESCALA_MIN) {
         escala = Math.max(ESCALA_MIN, escala * 0.85);
         aplicarEscala();
-    } else if (fps > 58 && escala < ESCALA_MAX) {
+    } else if (fps > FPS_ALTO && escala < ESCALA_MAX) {
         escala = Math.min(ESCALA_MAX, escala * 1.05);
         aplicarEscala();
     }
@@ -61,7 +70,7 @@ function monitorear(delta) {
 
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(escala);
-renderer.shadowMap.enabled = !SIN_GPU;
+renderer.shadowMap.enabled = SOMBRAS;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.shadowMap.autoUpdate = false;
 
@@ -75,6 +84,15 @@ scene.fog = new THREE.Fog(0x0a0a0a, 40, 100);
 const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 200);
 camera.rotation.order = 'YXZ';
 
+// FOV: más amplio en móvil (75 en horizontal, 85 en vertical) y 70 en PC
+function ajustarFOV() {
+    const aspecto = window.innerWidth / window.innerHeight;
+    camera.fov = MOVIL ? (aspecto < 1 ? 85 : 75) : 70;
+    camera.aspect = aspecto;
+    camera.updateProjectionMatrix();
+}
+ajustarFOV();
+
 // ==========================================
 // ILUMINACIÓN GLOBAL
 // ==========================================
@@ -82,7 +100,7 @@ scene.add(new THREE.AmbientLight(0xffffff, 0.8));
 scene.add(new THREE.HemisphereLight(0xffeedd, 0x111111, 0.7));
 const dirLight = new THREE.DirectionalLight(0xfff5e6, 1.0);
 dirLight.position.set(20, 40, 20);
-dirLight.castShadow = !SIN_GPU;
+dirLight.castShadow = SOMBRAS;
 if (dirLight.shadow) {
     dirLight.shadow.mapSize.width = 512;
     dirLight.shadow.mapSize.height = 512;
@@ -449,7 +467,7 @@ function actualizarCarga() {
     if (!divCargando) return;
     if (piezasCargadas >= totalPiezas) {
         divCargando.style.display = 'none';
-        if (!SIN_GPU) renderer.shadowMap.needsUpdate = true;
+        if (SOMBRAS) renderer.shadowMap.needsUpdate = true;
     } else {
         divCargando.style.display = 'block';
         divCargando.textContent = `Cargando piezas... ${piezasCargadas}/${totalPiezas}`;
@@ -510,6 +528,7 @@ function panelInfoVisible() {
 }
 
 function bloquearPuntero() {
+    if (MOVIL) return; // el PointerLock no se usa en pantallas táctiles
     try {
         const p = document.body.requestPointerLock();
         if (p && typeof p.catch === 'function') p.catch(() => {});
@@ -567,6 +586,7 @@ function salirAlIntro() {
     ocultarAvisoCentro();
     if (window.ocultarPensamiento) window.ocultarPensamiento();
     dentroSala6 = false;
+    if (MOVIL) salirModoMovil();
 
     document.getElementById('pausa').style.display = 'none';
     document.getElementById('intro').style.display = 'flex';
@@ -574,6 +594,57 @@ function salirAlIntro() {
     document.getElementById('hud').style.display = 'none';
     document.getElementById('cross').style.display = 'none';
 }
+
+// ==========================================
+// MODO MÓVIL: pantalla completa, pista táctil y controles en pantalla
+// ==========================================
+const elControlesTactiles = document.getElementById('controlesTactiles');
+const elBtnPausaMovil = document.getElementById('btnPausaMovil');
+let controlesTactilesVisibles = false;
+let timerHintTactil = null;
+
+function entrarModoMovil() {
+    // Pista "toca el objeto" que se desvanece sola
+    const hint = document.getElementById('hintTactil');
+    if (hint) {
+        hint.style.display = 'block';
+        hint.style.opacity = '1';
+        if (timerHintTactil) clearTimeout(timerHintTactil);
+        timerHintTactil = setTimeout(() => {
+            hint.style.opacity = '0';
+            timerHintTactil = setTimeout(() => { hint.style.display = 'none'; }, 1000);
+        }, 9000);
+    }
+    // Pantalla completa donde el navegador lo permita (Android); en iOS iPhone se ignora
+    try {
+        const el = document.documentElement;
+        const req = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (req && !document.fullscreenElement && !document.webkitFullscreenElement) {
+            const p = req.call(el);
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+        }
+    } catch (e) {}
+}
+
+function salirModoMovil() {
+    const hint = document.getElementById('hintTactil');
+    if (timerHintTactil) { clearTimeout(timerHintTactil); timerHintTactil = null; }
+    if (hint) hint.style.display = 'none';
+    try {
+        if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    } catch (e) {}
+}
+
+// Muestra joystick y botones solo mientras se juega (no en modales, pausa ni intro)
+function sincronizarControlesTactiles() {
+    const mostrar = jugador.enJuego && !pausado;
+    if (mostrar === controlesTactilesVisibles) return;
+    controlesTactilesVisibles = mostrar;
+    if (elControlesTactiles) elControlesTactiles.style.display = mostrar ? 'block' : 'none';
+    if (elBtnPausaMovil) elBtnPausaMovil.style.display = mostrar ? 'flex' : 'none';
+}
+
+if (elBtnPausaMovil) elBtnPausaMovil.addEventListener('click', abrirPausa);
 
 document.getElementById('btnEntrar').addEventListener('click', () => {
     document.getElementById('intro').style.display = 'none';
@@ -591,6 +662,7 @@ document.getElementById('btnEntrar').addEventListener('click', () => {
 
     bloquearPuntero();
     iniciarMensajeLobby();
+    if (MOVIL) entrarModoMovil();
 });
 
 document.getElementById('salir').addEventListener('click', salirAlIntro);
@@ -608,6 +680,7 @@ window.addEventListener('keydown', (e) => {
 });
 
 document.addEventListener('pointerlockchange', () => {
+    if (MOVIL) return;
     const locked = document.pointerLockElement === document.body;
     if (locked) { pointerEstuvoBloqueado = true; return; }
     if (!pointerEstuvoBloqueado) return;
@@ -646,9 +719,9 @@ function iniciarMensajeLobby() {
     const div = document.createElement('div');
     div.id = 'mensajeLobby';
     // Esquina superior izquierda, justo debajo del HUD de controles
-    div.style.cssText = 'position:fixed; top:115px; left:10px; max-width:340px; z-index:6;' +
+    div.style.cssText = 'position:fixed; top:' + (MOVIL ? '78px' : '115px') + '; left:' + (MOVIL ? '8px' : '10px') + '; max-width:' + (MOVIL ? '56vw' : '340px') + '; z-index:6;' +
         'color:#e8d9a8; background:rgba(0,0,0,0.6); border:1px solid #c9a227; border-radius:5px;' +
-        'padding:10px 15px; font:italic 15px/1.5 Georgia,serif; pointer-events:none;' +
+        'padding:10px 15px; font:italic ' + (MOVIL ? '13px' : '15px') + '/1.5 Georgia,serif; pointer-events:none;' +
         'text-shadow:0 0 8px rgba(201,162,39,0.5); opacity:1; transition:opacity 1.5s;';
     document.body.appendChild(div);
     divLobby = div;
@@ -691,8 +764,8 @@ function mostrarAvisoCentro(texto, duracion) {
     ocultarAvisoCentro();
     const div = document.createElement('div');
     div.style.cssText = 'position:fixed; top:38%; left:50%; transform:translate(-50%,-50%);' +
-        'max-width:560px; text-align:center; z-index:150; pointer-events:none;' +
-        'color:#e8d9a8; font:italic 20px/1.5 Georgia,serif; padding:14px 24px;' +
+        'width:max-content; max-width:min(560px, 90vw); text-align:center; z-index:150; pointer-events:none;' +
+        'color:#e8d9a8; font:italic ' + (MOVIL ? '16px' : '20px') + '/1.5 Georgia,serif; padding:14px 24px;' +
         'background:rgba(0,0,0,0.45); border-radius:8px;' +
         'text-shadow:0 0 12px rgba(230,198,92,0.7); opacity:0; transition:opacity 1.5s;';
     div.textContent = texto;
@@ -759,6 +832,8 @@ function animar() {
     }
     estabaMostrandoInfo = piVisible;
 
+    if (MOVIL) sincronizarControlesTactiles();
+
     if (window.objetosFlotantes && window.objetosFlotantes.length) {
         const time = reloj.getElapsedTime();
         const lista = window.objetosFlotantes;
@@ -781,9 +856,13 @@ function animar() {
 }
 
 window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
+    ajustarFOV();
     renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// En móviles, innerWidth/innerHeight tardan un instante en actualizarse al girar la pantalla
+window.addEventListener('orientationchange', () => {
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 250);
 });
 
 animar();

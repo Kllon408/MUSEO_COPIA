@@ -3,6 +3,12 @@ let modalCarta;
 let modalPergamino;
 
 window.inicializarUI = function() {
+    // HUD de instrucciones: texto distinto según el dispositivo
+    const hud = document.getElementById('hud');
+    if (hud && window.ES_MOVIL) {
+        hud.innerHTML = 'Usa el <b>joystick</b> para moverte<br>y <b>desliza</b> para mirar<br><b>Toca</b> un objeto para examinarlo';
+    }
+
     // Panel de piezas de oro
     panelInfo = document.createElement('div');
     panelInfo.id = 'panelInfo';
@@ -19,24 +25,17 @@ window.inicializarUI = function() {
         panelInfo.style.display = 'none';
     });
 
-    // Modal para la Espada de Bolívar
+    // Modal para la Espada de Bolívar (estilos responsivos en index.html)
     modalCarta = document.createElement('div');
     modalCarta.id = 'modalCarta';
-    modalCarta.style.cssText = `
-        position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-        background: rgba(10, 10, 10, 0.95); border: 2px solid #c9a227; border-radius: 10px;
-        padding: 20px; color: #e8d9a8; display: none; z-index: 100;
-        text-align: center; font-family: 'Georgia', serif; box-shadow: 0 0 20px rgba(201,162,39,0.3);
-        flex-direction: column; align-items: center; max-width: 90vw;
-    `;
-
+    modalCarta.className = 'modal-museo';
     modalCarta.innerHTML = `
-        <h2 id="tituloCarta" style="color:#e6c65c; margin-bottom: 15px;"></h2>
-        <img id="imgCarta" src="" alt="Carta" style="max-width: 70vw; max-height: 60vh; border: 2px solid #333; border-radius: 5px; object-fit: contain;">
-        <div style="display: flex; justify-content: space-between; width: 100%; margin-top: 20px;">
-            <button id="btnFlechaIzq" style="background: #c9a227; color: #000; border: none; border-radius: 5px; padding: 10px 20px; font-size: 20px; cursor: pointer; font-weight: bold;">&#8592;</button>
-            <button id="btnCerrarCarta" style="background: #444; color: #e8d9a8; border: 1px solid #c9a227; border-radius: 5px; padding: 10px 20px; cursor: pointer;">Cerrar</button>
-            <button id="btnFlechaDer" style="background: #c9a227; color: #000; border: none; border-radius: 5px; padding: 10px 20px; font-size: 20px; cursor: pointer; font-weight: bold;">&#8594;</button>
+        <h2 id="tituloCarta"></h2>
+        <img id="imgCarta" src="" alt="Carta">
+        <div class="modal-botones">
+            <button id="btnFlechaIzq" class="btn-tactil btn-dorado">&#8592;</button>
+            <button id="btnCerrarCarta" class="btn-tactil btn-oscuro">Cerrar</button>
+            <button id="btnFlechaDer" class="btn-tactil btn-dorado">&#8594;</button>
         </div>
     `;
     document.body.appendChild(modalCarta);
@@ -45,23 +44,15 @@ window.inicializarUI = function() {
     document.getElementById('btnFlechaDer').addEventListener('click', () => { window.location.href = 'https://ximenaflechas8a.github.io/museo-colombia/'; });
     document.getElementById('btnFlechaIzq').addEventListener('click', () => { alert('¡Museo por completar! Pronto enlazaremos otra sala.'); });
 
-    // Modal para los Pergaminos
+    // Modal para los Pergaminos (estilos responsivos en index.html)
     modalPergamino = document.createElement('div');
     modalPergamino.id = 'modalPergamino';
-    modalPergamino.style.cssText = `
-        position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-        background: rgba(15, 12, 8, 0.98); border: 2px solid #a87b32; border-radius: 10px;
-        padding: 30px; color: #e8d9a8; display: none; z-index: 100;
-        text-align: center; font-family: 'Georgia', serif; box-shadow: 0 0 30px rgba(168,123,50,0.5);
-        flex-direction: column; align-items: center; max-width: 80vw;
-        background-image: url('data:image/svg+xml;utf8,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100" height="100" filter="url(%23noise)" opacity="0.1"/></svg>');
-    `;
-
+    modalPergamino.className = 'modal-museo';
     modalPergamino.innerHTML = `
-        <h2 id="tituloPergamino" style="color:#d4af37; margin-bottom: 20px; font-size: 28px;"></h2>
-        <img id="imgPergamino" src="" alt="Pergamino" style="max-width: 50vw; max-height: 50vh; border: 2px solid #5a3d23; border-radius: 5px; object-fit: contain; margin-bottom: 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.5);">
-        <p id="textoPergamino" style="font-size: 16px; line-height: 1.6; max-width: 600px; font-style: italic; color: #d1c7b8; margin-bottom: 20px;"></p>
-        <button id="btnCerrarPergamino" style="background: #a87b32; color: #000; border: none; border-radius: 5px; padding: 10px 20px; cursor: pointer; font-weight: bold; font-size: 16px;">Guardar Fragmento</button>
+        <h2 id="tituloPergamino"></h2>
+        <img id="imgPergamino" src="" alt="Pergamino">
+        <p id="textoPergamino"></p>
+        <button id="btnCerrarPergamino" class="btn-tactil btn-pergamino">Guardar Fragmento</button>
     `;
     document.body.appendChild(modalPergamino);
 
@@ -265,11 +256,12 @@ window.mostrarPensamiento = function(textoForzado) {
 
     const div = document.createElement('div');
     div.id = 'pensamientoExplorador';
+    const movil = !!window.ES_MOVIL;
     div.style.cssText = `
-        position: fixed; bottom: 70px; left: 50%; transform: translateX(-50%);
-        max-width: 620px; width: calc(100% - 40px); text-align: center; z-index: 150;
-        pointer-events: none; color: #e8d9a8; font: italic 19px/1.5 Georgia, serif;
-        padding: 14px 26px; background: rgba(0,0,0,0.7);
+        position: fixed; bottom: ${movil ? '10px' : '70px'}; left: 50%; transform: translateX(-50%);
+        max-width: 620px; width: calc(100% - ${movil ? '24px' : '40px'}); text-align: center; z-index: 150;
+        pointer-events: none; color: #e8d9a8; font: italic ${movil ? '14px' : '19px'}/1.5 Georgia, serif;
+        padding: ${movil ? '8px 14px' : '14px 26px'}; background: rgba(0,0,0,0.7);
         border: 1px solid rgba(201,162,39,0.6); border-radius: 10px;
         text-shadow: 0 0 10px rgba(230,198,92,0.5);
         opacity: 0; transition: opacity 1.2s ease;
