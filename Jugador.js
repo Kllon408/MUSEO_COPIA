@@ -28,14 +28,33 @@ window.Jugador = class Jugador {
                 
                 if (intersects.length > 0) {
                     const obj = intersects[0].object;
-                    this.enJuego = false;                 
-                    document.exitPointerLock();
-                    
-                    // NUEVO: Diferenciar si es pergamino o pieza de oro
+
                     if (obj.userData.esPergamino) {
+                        this.enJuego = false;
+                        document.exitPointerLock();
                         window.abrirPergamino(obj.userData.data);
                     } else if (obj.userData.pieza) {
-                        window.mostrarInfo(obj.userData.pieza);
+                        const pieza = obj.userData.pieza;
+
+                        // Diario del Explorador: la Espada exige 6 pergaminos + 5 piezas examinadas.
+                        // Si no se cumple, no se abre la carta y el jugador sigue jugando.
+                        if (pieza.id === 42 && window.puedeAbrirEspada && !window.puedeAbrirEspada()) {
+                            window.avisarEspadaBloqueada();
+                            return;
+                        }
+
+                        this.enJuego = false;
+                        document.exitPointerLock();
+
+                        // Primera vez que se examina una pieza de oro: suma al contador y lanza un pensamiento
+                        let esNueva = false;
+                        if (window.esPiezaDeOro && window.esPiezaDeOro(pieza)) {
+                            esNueva = window.registrarPiezaExaminada(pieza.id);
+                        }
+
+                        window.mostrarInfo(pieza);
+
+                        if (esNueva) window.mostrarPensamiento();
                     }
                 }
             }

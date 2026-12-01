@@ -396,6 +396,9 @@ const PERGAMINOS_DATA = [
 const botones = [];
 const totalPiezas = PIEZAS_DATA.length;
 
+// Total de piezas de oro examinables (excluye la Espada y los periódicos/documentos)
+window.TOTAL_PIEZAS = PIEZAS_DATA.filter(p => window.esPiezaDeOro(p)).length;
+
 // ==========================================
 // CREACIÓN DE LOS OBJETOS 3D DE LOS PERGAMINOS
 // ==========================================
@@ -562,6 +565,7 @@ function salirAlIntro() {
 
     cancelarMensajeLobby();
     ocultarAvisoCentro();
+    if (window.ocultarPensamiento) window.ocultarPensamiento();
     dentroSala6 = false;
 
     document.getElementById('pausa').style.display = 'none';
@@ -577,6 +581,8 @@ document.getElementById('btnEntrar').addEventListener('click', () => {
     document.getElementById('hud').style.display = 'block';
     document.getElementById('cross').style.display = 'block';
     document.getElementById('hud-pergaminos').style.display = 'block';
+    document.getElementById('hud-piezas').style.display = 'block';
+    window.actualizarContadorPiezas();
     jugador.pos.set(0, window.OJO_Y, 35);
     jugador.yaw = 0; jugador.pitch = 0;
     jugador.enJuego = true;
@@ -713,6 +719,23 @@ function verificarEntradaSala6() {
     }
     dentroSala6 = dentro;
 }
+
+// ==========================================
+// DIARIO DEL EXPLORADOR: REQUISITOS PARA LA ESPADA DE BOLÍVAR
+// ==========================================
+// Para abrir la carta (ID 42) se necesitan 6 pergaminos + 5 piezas de oro examinadas
+window.puedeAbrirEspada = function() {
+    return window.contarPergaminos() >= 6 &&
+           window.contarPiezasExaminadas() >= window.MINIMO_PIEZAS_ESPADA;
+};
+
+window.avisarEspadaBloqueada = function() {
+    if (window.contarPiezasExaminadas() < window.MINIMO_PIEZAS_ESPADA) {
+        mostrarAvisoCentro("Sientes que te falta entender el contexto. Debes examinar al menos 5 piezas de oro antes de comprender el verdadero valor de esta espada.", 6500);
+    } else {
+        mostrarAvisoCentro("Sientes que aún faltan fragmentos de la verdad. Reúne los 6 pergaminos para comprender esta espada.", 6500);
+    }
+};
 
 // ==========================================
 // BUCLE DE ANIMACIÓN
