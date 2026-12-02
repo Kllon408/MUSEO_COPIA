@@ -802,6 +802,14 @@ window.puedeAbrirEspada = function() {
            window.contarPiezasExaminadas() >= window.MINIMO_PIEZAS_ESPADA;
 };
 
+// Destino de la historia: el otro museo
+window.URL_MUSEO_SIGUIENTE = 'https://ximenaflechas8a.github.io/museo-colombia/';
+
+// La carta solo invita a cruzar el umbral cuando se tienen los 7 secretos (6 pergaminos + la Espada)
+window.puedeContinuarHistoria = function() {
+    return window.contarSecretos() >= window.TOTAL_SECRETOS;
+};
+
 window.avisarEspadaBloqueada = function() {
     if (window.contarPiezasExaminadas() < window.MINIMO_PIEZAS_ESPADA) {
         mostrarAvisoCentro("Sientes que te falta entender el contexto. Debes examinar al menos 5 piezas de oro antes de comprender el verdadero valor de esta espada.", 6500);
