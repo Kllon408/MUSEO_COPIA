@@ -240,6 +240,29 @@ window.abrirPergamino = function(data) {
     modalPergamino.style.display = 'flex';
 };
 
+// --- PANTALLA INTERMEDIA DE RECOMENDACIÓN ---
+// Se muestra tras "Entrar al Museo". El juego solo arranca cuando se pulsa "Entendido, continuar al museo".
+window.recomendacionVisible = function() {
+    const pantalla = document.getElementById('recomendacion');
+    return !!pantalla && pantalla.style.display !== '' && pantalla.style.display !== 'none';
+};
+
+window.mostrarPantallaRecomendacion = function(alContinuar) {
+    const pantalla = document.getElementById('recomendacion');
+    const btn = document.getElementById('btnRecomendacionContinuar');
+    if (!pantalla || !btn) { // si faltara el HTML, se entra directo al museo
+        if (alContinuar) alContinuar();
+        return;
+    }
+    pantalla.style.display = 'flex';
+    pantalla.scrollTop = 0;
+    // onclick (y no addEventListener) para no acumular manejadores si se vuelve a mostrar
+    btn.onclick = () => {
+        pantalla.style.display = 'none';
+        if (alContinuar) alContinuar();
+    };
+};
+
 // --- AVISO TEMPORAL ---
 window.mostrarAviso = function(texto) {
     const aviso = document.createElement('div');

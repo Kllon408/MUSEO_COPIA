@@ -646,7 +646,15 @@ function sincronizarControlesTactiles() {
 
 if (elBtnPausaMovil) elBtnPausaMovil.addEventListener('click', abrirPausa);
 
+// "Entrar al Museo" ya no inicia el juego: primero muestra la pantalla de recomendación.
 document.getElementById('btnEntrar').addEventListener('click', () => {
+    document.getElementById('intro').style.display = 'none';
+    window.mostrarPantallaRecomendacion(iniciarRecorrido);
+});
+
+// Arranque real del juego (HUD, sonido, puntero, mensaje del lobby). Se ejecuta con el
+// clic en "Entendido, continuar al museo".
+function iniciarRecorrido() {
     document.getElementById('intro').style.display = 'none';
     document.getElementById('salir').style.display = 'block';
     document.getElementById('hud').style.display = 'block';
@@ -663,7 +671,14 @@ document.getElementById('btnEntrar').addEventListener('click', () => {
     bloquearPuntero();
     iniciarMensajeLobby();
     if (MOVIL) entrarModoMovil();
-});
+}
+
+// ¿El jugador está dentro del museo? (intro y pantalla de recomendación cerradas)
+function enMuseoActivo() {
+    const intro = document.getElementById('intro');
+    const introOculto = !!intro && getComputedStyle(intro).display === 'none';
+    return introOculto && !window.recomendacionVisible();
+}
 
 document.getElementById('salir').addEventListener('click', salirAlIntro);
 document.getElementById('pausaContinuar').addEventListener('click', cerrarPausa);
@@ -672,9 +687,7 @@ document.getElementById('pausaSalir').addEventListener('click', salirAlIntro);
 
 window.addEventListener('keydown', (e) => {
     if (e.code !== 'KeyP') return;
-    const intro = document.getElementById('intro');
-    const enMuseo = intro && getComputedStyle(intro).display === 'none';
-    if (!enMuseo) return;
+    if (!enMuseoActivo()) return;
     if (pausado) cerrarPausa();
     else abrirPausa();
 });
@@ -831,9 +844,7 @@ function animar() {
 
     const piVisible = panelInfoVisible();
     if (estabaMostrandoInfo && !piVisible && !pausado && !jugador.enJuego) {
-        const intro = document.getElementById('intro');
-        const enMuseo = intro && getComputedStyle(intro).display === 'none';
-        if (enMuseo) {
+        if (enMuseoActivo()) {
             jugador.enJuego = true;
             bloquearPuntero();
         }

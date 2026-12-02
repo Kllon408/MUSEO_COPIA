@@ -46,6 +46,32 @@
         #btnEntrar { padding: 1rem 3rem; min-height: 48px; background: #c9a227; color: #000; border: none; border-radius: 5px; font-size: 1.2rem; cursor: pointer; font-weight: bold; transition: 0.3s; }
         #btnEntrar:hover { background: #e6c65c; transform: scale(1.05); }
 
+        /* ================= PANTALLA DE RECOMENDACIÓN ================= */
+        #recomendacion {
+            position: fixed; inset: 0; z-index: 10; display: none;
+            flex-direction: column; align-items: center; justify-content: center;
+            background: radial-gradient(circle, #1a1408, #0a0908);
+            color: #e8d9a8; text-align: center; padding: 1.5rem;
+            overflow-y: auto; touch-action: pan-y; -webkit-overflow-scrolling: touch;
+        }
+        .recomendacion-caja {
+            max-width: 640px; width: 100%; margin: auto; padding: 2.5rem 2.2rem;
+            background: rgba(0,0,0,0.35); border: 1px solid rgba(201,162,39,0.55); border-radius: 12px;
+            box-shadow: 0 0 40px rgba(201,162,39,0.18), inset 0 0 30px rgba(201,162,39,0.06);
+            animation: recomendacionEntrada 0.8s ease both;
+        }
+        .recomendacion-adorno { color: #c9a227; font-size: 1.6rem; letter-spacing: 0.6rem; margin-bottom: 0.8rem; text-shadow: 0 0 14px rgba(201,162,39,0.6); }
+        .recomendacion-caja h2 { color: #e6c65c; font-size: 2rem; margin-bottom: 1.2rem; text-shadow: 0 0 20px rgba(201,162,39,0.5); }
+        .recomendacion-caja p { font-size: 1.25rem; line-height: 1.7; margin-bottom: 2rem; }
+        .recomendacion-caja p strong { color: #f3d36b; font-style: italic; font-weight: normal; text-shadow: 0 0 10px rgba(243,211,107,0.45); }
+        #btnRecomendacionContinuar {
+            padding: 1rem 2.5rem; min-height: 52px; min-width: 44px; background: #c9a227; color: #000;
+            border: none; border-radius: 5px; font: bold 1.15rem Georgia, serif; cursor: pointer; transition: 0.3s;
+        }
+        #btnRecomendacionContinuar:hover { background: #e6c65c; transform: scale(1.05); }
+        #btnRecomendacionContinuar:active { transform: scale(0.97); }
+        @keyframes recomendacionEntrada { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
         /* ================= HUD ================= */
         #hud { position: fixed; top: 10px; left: 10px; color: #c9a227; background: rgba(0,0,0,0.6); padding: 10px 15px; border-radius: 5px; display: none; font-size: 14px; pointer-events: none; z-index: 5; border: 1px solid #c9a227; }
 
@@ -180,6 +206,12 @@
             #intro { padding: 1.2rem; justify-content: flex-start; }
             #intro h1 { font-size: 2rem; }
             #intro p { font-size: 0.95rem; margin-bottom: 1rem; }
+            #recomendacion { padding: 1rem; }
+            .recomendacion-caja { padding: 1.5rem 1.2rem; }
+            .recomendacion-adorno { font-size: 1.3rem; margin-bottom: 0.4rem; }
+            .recomendacion-caja h2 { font-size: 1.6rem; margin-bottom: 0.8rem; }
+            .recomendacion-caja p { font-size: 1.1rem; line-height: 1.6; margin-bottom: 1.4rem; }
+            #btnRecomendacionContinuar { width: 100%; max-width: 360px; font-size: 1.1rem; }
             #modalCarta { padding: 14px; }
             #modalCarta h2 { font-size: 18px; margin-bottom: 10px; }
             #modalCarta img { max-width: 80vw; max-height: 40vh; }
@@ -218,6 +250,16 @@
         <p>Un recorrido por el oro perdido... pero al final del camino, una espada guarda la verdad.</p>
         <p id="introMovil">Consejo: para una mejor experiencia, gira tu dispositivo en horizontal.</p>
         <button id="btnEntrar">Entrar al Museo</button>
+    </div>
+
+    <!-- PANTALLA INTERMEDIA DE RECOMENDACIÓN (aparece tras pulsar "Entrar al Museo") -->
+    <div id="recomendacion">
+        <div class="recomendacion-caja">
+            <div class="recomendacion-adorno">&#10022; &#10022; &#10022;</div>
+            <h2>Una recomendación</h2>
+            <p>Antes de continuar tu recorrido por este museo, te recomendamos visitar el <strong>&ldquo;Museo del Robo&rdquo;</strong> para entender el contexto completo de nuestra historia.</p>
+            <button id="btnRecomendacionContinuar" type="button">Entendido, continuar al museo</button>
+        </div>
     </div>
 
     <!-- El texto de este HUD cambia dinámicamente en móvil (ver UI.js) -->
