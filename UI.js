@@ -117,6 +117,52 @@ window.configurarEstadoCarta = function() {
         `Sientes que aún no comprendes todo lo que esta carta guarda. Te faltan secretos por descubrir (${window.contarSecretos()}/${total}): examina las piezas de oro y reúne los 6 pergaminos.`;
 };
 
+// --- HISTORIA ANIMADA (La verdadera laguna) ---
+// Archivo de la animación; se carga en un iframe para no mezclar su código con el del museo
+window.URL_HISTORIA_LAGUNA = 'prueba_laguna.html';
+
+function inyectarEstilosHistoria() {
+    if (document.getElementById('estilosHistoria')) return;
+    const st = document.createElement('style');
+    st.id = 'estilosHistoria';
+    st.textContent = `
+        #modalPergamino .pergamino-botones { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
+        #modalPergamino .btn-historia {
+            background: #c9a227; color: #000; border: none; display: none;
+            box-shadow: 0 0 16px rgba(243,211,107,.55); animation: historiaPulso 2.6s ease-in-out infinite;
+        }
+        #modalPergamino .btn-historia:hover, #modalPergamino .btn-historia:active { background: #e6c65c; }
+        @keyframes historiaPulso {
+            0%, 100% { box-shadow: 0 0 10px rgba(243,211,107,.35); }
+            50%      { box-shadow: 0 0 24px rgba(243,211,107,.9); }
+        }
+        #modalHistoria { position: fixed; inset: 0; z-index: 200; display: none; background: rgba(0,0,0,.94); }
+        #modalHistoria iframe { width: 100%; height: 100%; border: 0; background: #141210; }
+        #modalHistoria .historia-cerrar {
+            position: absolute; top: 10px; right: 10px; z-index: 2; min-width: 44px; min-height: 44px;
+            padding: 8px 14px; background: #c9a227; color: #000; border: none; border-radius: 5px;
+            font-family: Georgia, serif; font-size: 15px; font-weight: bold; cursor: pointer;
+        }
+    `;
+    document.head.appendChild(st);
+}
+
+window.abrirHistoria = function() {
+    const ov = document.getElementById('modalHistoria');
+    const frame = document.getElementById('frameHistoria');
+    if (!ov || !frame) return;
+    frame.src = window.URL_HISTORIA_LAGUNA; // recargar = la animación empieza desde cero
+    ov.style.display = 'block';
+};
+
+window.cerrarHistoria = function() {
+    const ov = document.getElementById('modalHistoria');
+    const frame = document.getElementById('frameHistoria');
+    if (!ov) return;
+    ov.style.display = 'none';
+    if (frame) frame.src = 'about:blank'; // detiene la animación
+};
+
 window.inicializarUI = function() {
     // HUD de instrucciones: texto distinto según el dispositivo
     const hud = document.getElementById('hud');
@@ -194,9 +240,32 @@ window.inicializarUI = function() {
         <h2 id="tituloPergamino"></h2>
         <img id="imgPergamino" src="" alt="Pergamino">
         <p id="textoPergamino"></p>
-        <button id="btnCerrarPergamino" class="btn-tactil btn-pergamino">Guardar Fragmento</button>
+        <div class="pergamino-botones">
+            <button id="btnVerHistoria" class="btn-tactil btn-historia" type="button">▶ Ver la historia completa</button>
+            <button id="btnCerrarPergamino" class="btn-tactil btn-pergamino">Guardar Fragmento</button>
+        </div>
     `;
     document.body.appendChild(modalPergamino);
+
+    // Overlay con la animación (queda por encima; el modal del pergamino sigue abierto debajo,
+    // así el juego no se reanuda hasta que el jugador cierre ambos)
+    inyectarEstilosHistoria();
+    const modalHistoria = document.createElement('div');
+    modalHistoria.id = 'modalHistoria';
+    modalHistoria.innerHTML = `
+        <button id="btnCerrarHistoria" class="historia-cerrar" type="button">Cerrar &times;</button>
+        <iframe id="frameHistoria" title="La verdadera laguna" allow="autoplay"></iframe>
+    `;
+    document.body.appendChild(modalHistoria);
+    document.getElementById('btnVerHistoria').addEventListener('click', window.abrirHistoria);
+    document.getElementById('btnCerrarHistoria').addEventListener('click', window.cerrarHistoria);
+    // Esc cierra solo la animación (fase de captura: no dispara la pausa del museo)
+    window.addEventListener('keydown', (e) => {
+        if (e.code === 'Escape' && modalHistoria.style.display === 'block') {
+            e.stopPropagation();
+            window.cerrarHistoria();
+        }
+    }, true);
 
     document.getElementById('btnCerrarPergamino').addEventListener('click', () => {
         modalPergamino.style.display = 'none';
@@ -223,6 +292,7 @@ window.abrirPergamino = function(data) {
     const img = document.getElementById('imgPergamino');
     const texto = document.getElementById('textoPergamino');
     const btn = document.getElementById('btnCerrarPergamino');
+    const btnHistoria = document.getElementById('btnVerHistoria');
 
     // Si ya tiene los 6, el botón dice "Ver Pergamino Completo"
     if (recolectados.length >= 6) {
@@ -230,11 +300,13 @@ window.abrirPergamino = function(data) {
         texto.textContent = "Has unido todos los fragmentos. La historia está completa.";
         img.src = 'modelos/Pergaminos/completa.png'; // Muestra la imagen final
         btn.textContent = "Cerrar Crónica";
+        btnHistoria.style.display = 'inline-block';
     } else {
         titulo.textContent = `Fragmento ${data.id} - ${data.sala}`;
         texto.textContent = data.texto;
         img.src = data.img;
         btn.textContent = "Guardar Fragmento";
+        btnHistoria.style.display = 'none';
     }
 
     modalPergamino.style.display = 'flex';

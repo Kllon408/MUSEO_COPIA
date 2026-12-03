@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La verdadera laguna · Historia animada</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #141210;
+      font-family: "Georgia", "Times New Roman", serif;
+      color: #1f1b18;
+    }
+
+    .canvas-frame {
+      width: min(920px, 95vw);
+      background: #fbf9f4;
+      background-image:
+        radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.94) 0%, rgba(236, 229, 213, 0.62) 100%);
+      border: 1px solid #d5ccb8;
+      box-shadow: 0 25px 65px rgba(0, 0, 0, 0.65);
+      padding: 20px 20px 24px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      border: 1px solid rgba(31, 27, 24, 0.14);
+    }
+
+    .story-footer {
+      margin-top: 14px;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .story-caption-box {
+      min-height: 54px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      max-width: 680px;
+      padding: 0 10px;
+    }
+
+    .story-step-tag {
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #8a6d2b;
+      margin-bottom: 4px;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    .story-step-tag.visible {
+      opacity: 1;
+    }
+
+    .story-text {
+      margin: 0;
+      font-size: 1.02rem;
+      line-height: 1.55;
+      color: #26211d;
+      opacity: 0;
+      transform: translateY(5px);
+      transition: opacity 0.95s ease, transform 0.95s ease;
+    }
+
+    .story-text.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .replay-btn {
+      background: transparent;
+      border: 1px solid rgba(38, 33, 29, 0.35);
+      color: #26211d;
+      padding: 5px 15px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .replay-btn:hover {
+      background: rgba(38, 33, 29, 0.07);
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas-frame">
+    <canvas id="sketchCanvas" width="960" height="560"></canvas>
+    <div class="story-footer">
+      <div class="story-caption-box">
+        <span class="story-step-tag" id="storyTag"></span>
+        <p class="story-text" id="storyText"></p>
+      </div>
+      <button class="replay-btn" id="replayBtn" type="button">Volver a ver historia</button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("sketchCanvas");
+    const ctx = canvas.getContext("2d");
+    const storyTag = document.getElementById("storyTag");
+    const storyText = document.getElementById("storyText");
+    const replayBtn = document.getElementById("replayBtn");
+
+    let animId = null;
+    let startTime = null;
+    let currentChapterIndex = -1;
+
+    // Guion narrativo sincronizado con el ritmo pausado (~36 segundos en total)
+    const storyChapters = [
+      {
+        start: 0.2,
+        end: 5.2,
+        tag: "I · El relato que todos conocemos",
+        text: "Durante siglos nos contaron la leyenda de un cacique cubierto de oro que sumergía sus ofrendas en el silencio de una laguna sagrada."
+      },
+      {
+        start: 5.2,
+        end: 11.2,
+        tag: "II · El oro que tomó otro camino",
+        text: "Pero mientras mirábamos hacia el fondo del agua buscando un mito, el oro real salió de las montañas y cruzó el océano sin hacer ruido."
+      },
+      {
+        start: 11.2,
+        end: 16.4,
+        tag: "III · Primer destino · Madrid",
+        text: "Una parte viajó como regalo diplomático: 122 piezas quimbaya llegaron al Museo de América, entregadas por decreto en 1893."
+      },
+      {
+        start: 16.4,
+        end: 21.6,
+        tag: "IV · Segundo destino · Londres",
+        text: "Otras ofrendas hechas para quedarse en la tierra muisca terminaron cruzando el Atlántico hasta las vitrinas del Museo Británico."
+      },
+      {
+        start: 21.6,
+        end: 26.8,
+        tag: "V · Tercer destino · Nueva York",
+        text: "Piezas maestras quimbaya, muisca y tairona pasaron por manos de coleccionistas privados antes de instalarse en las salas del Met."
+      },
+      {
+        start: 26.8,
+        end: 32.0,
+        tag: "VI · Cuarto destino · Subastas y archivos",
+        text: "Y muchas otras salieron sin registro, perdiendo el nombre de quienes las crearon y el lugar exacto al que pertenecían."
+      },
+      {
+        start: 32.0,
+        end: 999,
+        tag: "Epílogo · La verdadera laguna",
+        text: "Al final, esa es la verdadera laguna de Guatavita: no un tesoro escondido bajo el agua, sino todo nuestro patrimonio repartido detrás de un vidrio, lejos de casa."
+      }
+    ];
+
+    function updateStoryCaption(elapsed) {
+      const idx = storyChapters.findIndex((c) => elapsed >= c.start && elapsed < c.end);
+      if (idx === -1 || idx === currentChapterIndex) return;
+
+      currentChapterIndex = idx;
+      const chapter = storyChapters[idx];
+
+      storyTag.classList.remove("visible");
+      storyText.classList.remove("visible");
+
+      setTimeout(() => {
+        if (currentChapterIndex !== idx) return;
+        storyTag.textContent = chapter.tag;
+        storyText.textContent = chapter.text;
+        storyTag.classList.add("visible");
+        storyText.classList.add("visible");
+      }, 260);
+    }
+
+    function mulberry32(seed) {
+      return function () {
+        let t = (seed += 0x6d2b79f5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function lerp(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    function clamp01(t) {
+      return Math.min(1, Math.max(0, t));
+    }
+
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function easeOutCubic(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function easeInOutSine(t) {
+      return -(Math.cos(Math.PI * t) - 1) / 2;
+    }
+
+    function drawInkPath(points, progress, options = {}) {
+      if (progress <= 0 || points.length < 2) return;
+      const {
+        color = "#1f1b18",
+        width = 1.2,
+        alpha = 0.88,
+        jitter = 0.55,
+        seed = 1
+      } = options;
+
+      const rand = mulberry32(seed);
+      const totalSegs = points.length - 1;
+      const maxIndex = Math.min(totalSegs, Math.floor(progress * totalSegs));
+      const frac = progress * totalSegs - maxIndex;
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = alpha;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      for (let i = 0; i < maxIndex; i++) {
+        const p0 = points[i];
+        const p1 = points[i + 1];
+        const jx = (rand() - 0.5) * jitter;
+        const jy = (rand() - 0.5) * jitter;
+        ctx.lineWidth = width * (0.78 + rand() * 0.48);
+        ctx.beginPath();
+        ctx.moveTo(p0.x + jx, p0.y + jy);
+        ctx.lineTo(p1.x - jx * 0.45, p1.y - jy * 0.45);
+        ctx.stroke();
+      }
+
+      if (maxIndex < totalSegs && frac > 0) {
+        const p0 = points[maxIndex];
+        const p1 = points[maxIndex + 1];
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p0.x + (p1.x - p0.x) * frac, p0.y + (p1.y - p0.y) * frac);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function buildSceneData() {
+      const rand = mulberry32(77);
+      const cx = canvas.width / 2;
+
+      const farMountains = [];
+      for (let x = 70; x <= 890; x += 14) {
+        const t = (x - 70) / 820;
+        const y = 228 - Math.sin(t * Math.PI) * 95 - Math.sin(x * 0.025) * 18 + Math.cos(x * 0.06) * 6;
+        farMountains.push({ x, y });
+      }
+
+      const ridgeMain = [];
+      for (let x = 95; x <= 865; x += 10) {
+        const t = (x - 95) / 770;
+        const peak = Math.sin(t * Math.PI) * 124;
+        const crag = Math.sin(x * 0.042) * 9 + Math.cos(x * 0.11) * 4.5;
+        const y = 290 - peak + crag + (t > 0.58 ? (t - 0.58) * 95 : 0);
+        ridgeMain.push({ x, y });
+      }
+
+      const craterRim = [];
+      for (let x = 195; x <= 765; x += 9) {
+        const t = (x - 195) / 570;
+        const y = 276 - Math.sin(t * Math.PI) * 46 + Math.sin(x * 0.075) * 4.5;
+        craterRim.push({ x, y });
+      }
+
+      const slopeFolds = [];
+      for (let f = 0; f < 16; f++) {
+        const startX = 180 + f * 38 + (rand() - 0.5) * 12;
+        const t = (startX - 95) / 770;
+        const startY = 290 - Math.sin(t * Math.PI) * 115 + 12;
+        const fold = [];
+        let curX = startX;
+        let curY = startY;
+        const steps = 6 + Math.floor(rand() * 4);
+        for (let s = 0; s < steps; s++) {
+          fold.push({ x: curX, y: curY });
+          curX += (cx - curX) * 0.12 + (rand() - 0.5) * 10;
+          curY += 11 + rand() * 6;
+        }
+        slopeFolds.push(fold);
+      }
+
+      const hatches = [];
+      for (let i = 0; i < 380; i++) {
+        const hx = 135 + rand() * 690;
+        const t = (hx - 95) / 770;
+        const topY = 290 - Math.sin(t * Math.PI) * 118;
+        const hy = topY + 8 + rand() * 82;
+        if (hy < 292) {
+          const len = 6 + rand() * 15;
+          const angle = 0.95 + (rand() - 0.5) * 0.25;
+          hatches.push([
+            { x: hx, y: hy },
+            { x: hx - Math.cos(angle) * len, y: hy + Math.sin(angle) * len }
+          ]);
+        }
+      }
+
+      const trees = [];
+      for (let b = 0; b < 24; b++) {
+        const bx = 135 + b * 29 + (rand() - 0.5) * 14;
+        const by = 286 + Math.sin(b * 0.55) * 12 + (rand() - 0.5) * 6;
+        const strokes = [];
+        strokes.push([{ x: bx, y: by + 3 }, { x: bx, y: by - 6 }]);
+        for (let s = 0; s < 6; s++) {
+          const ang = -Math.PI * (0.1 + rand() * 0.8);
+          const r = 7 + rand() * 11;
+          strokes.push([
+            { x: bx + (rand() - 0.5) * 4, y: by - 4 },
+            { x: bx + Math.cos(ang) * r, y: by - 4 + Math.sin(ang) * r }
+          ]);
+        }
+        trees.push(strokes);
+      }
+
+      const pathLeft = [
+        { x: 255, y: 445 },
+        { x: 315, y: 418 },
+        { x: 365, y: 394 },
+        { x: 392, y: 374 }
+      ];
+      const pathRight = [
+        { x: 325, y: 452 },
+        { x: 368, y: 422 },
+        { x: 404, y: 396 },
+        { x: 422, y: 375 }
+      ];
+      const pathSteps = [];
+      for (let st = 0; st < 11; st++) {
+        const k = st / 10;
+        pathSteps.push([
+          { x: lerp(262, 390, k), y: lerp(442, 375, k) },
+          { x: lerp(322, 420, k), y: lerp(449, 376, k) }
+        ]);
+      }
+
+      const shoreFront = [];
+      for (let x = 165; x <= 775; x += 12) {
+        const t = (x - 165) / 610;
+        const y = 362 + Math.sin(t * Math.PI) * 34 + Math.cos(x * 0.05) * 3.5;
+        shoreFront.push({ x, y });
+      }
+
+      const waterLines = [];
+      for (let w = 0; w < 24; w++) {
+        const wy = 302 + w * 3.5;
+        const halfW = Math.sqrt(Math.max(0, 1 - Math.pow((wy - 340) / 44, 2))) * 195;
+        if (halfW > 14) {
+          const x1 = cx - halfW * (0.35 + rand() * 0.6);
+          const x2 = cx + halfW * (0.35 + rand() * 0.6);
+          waterLines.push([
+            { x: x1, y: wy },
+            { x: (x1 + x2) / 2, y: wy + (rand() - 0.5) * 1.8 },
+            { x: x2, y: wy }
+          ]);
+        }
+      }
+
+      const raftStrokes = [
+        [{ x: cx - 26, y: 334 }, { x: cx + 26, y: 334 }],
+        [{ x: cx - 22, y: 337 }, { x: cx + 22, y: 337 }],
+        [{ x: cx, y: 334 }, { x: cx, y: 314 }],
+        [{ x: cx - 4, y: 312 }, { x: cx + 4, y: 312 }],
+        [{ x: cx - 13, y: 334 }, { x: cx - 13, y: 322 }],
+        [{ x: cx + 13, y: 334 }, { x: cx + 13, y: 322 }]
+      ];
+
+      const targets = [
+        {
+          x: 155,
+          y: 118,
+          title: "MUSEO DE AMÉRICA",
+          sub: "Madrid · Casco Quimbaya",
+          archType: "madrid",
+          piece: "quimbaya_helmet"
+        },
+        {
+          x: 805,
+          y: 118,
+          title: "MUSEO BRITÁNICO",
+          sub: "Londres · Tunjo Muisca",
+          archType: "londres",
+          piece: "muisca_tunjo"
+        },
+        {
+          x: 155,
+          y: 432,
+          title: "THE MET",
+          sub: "Nueva York · Poporo Quimbaya",
+          archType: "met",
+          piece: "poporo"
+        },
+        {
+          x: 805,
+          y: 432,
+          title: "COLECCIONES PRIVADAS",
+          sub: "Subastas · Pieza sin procedencia",
+          archType: "privado",
+          piece: "tairona_pectoral"
+        }
+      ];
+
+      const flyingArtifacts = targets.map((target, idx) => {
+        const startX = cx + (idx % 2 === 0 ? -18 : 18);
+        const startY = 328;
+        const ctrlX = (startX + target.x) / 2 + (idx % 2 === 0 ? -50 : 50);
+        const ctrlY = Math.min(startY, target.y) - 65;
+        return {
+          startX,
+          startY,
+          ctrlX,
+          ctrlY,
+          endX: target.x,
+          endY: target.y,
+          delay: idx * 0.14,
+          shape: target.piece,
+          targetIdx: idx
+        };
+      });
+
+      return {
+        farMountains,
+        ridgeMain,
+        craterRim,
+        slopeFolds,
+        hatches,
+        trees,
+        pathLeft,
+        pathRight,
+        pathSteps,
+        shoreFront,
+        waterLines,
+        raftStrokes,
+        flyingArtifacts,
+        targets
+      };
+    }
+
+    const scene = buildSceneData();
+
+    function drawPrecolumbianPiece(shape, scale = 1.15) {
+      ctx.save();
+      ctx.scale(scale, scale);
+      ctx.fillStyle = "#c99e28";
+      ctx.strokeStyle = "#2b2113";
+      ctx.lineWidth = 0.85;
+      ctx.lineJoin = "round";
+
+      if (shape === "quimbaya_helmet") {
+        ctx.beginPath();
+        ctx.arc(0, 4, 11, Math.PI, 0, false);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-2, -7);
+        ctx.lineTo(-2, 4);
+        ctx.moveTo(2, -7);
+        ctx.lineTo(2, 4);
+        ctx.stroke();
+      } else if (shape === "poporo") {
+        ctx.beginPath();
+        ctx.rect(-3, -13, 6, 5);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, -5, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-9, -1);
+        ctx.quadraticCurveTo(-10, 10, 0, 10);
+        ctx.quadraticCurveTo(10, 10, 9, -1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (shape === "muisca_tunjo") {
+        ctx.beginPath();
+        ctx.rect(-6, -12, 12, 3.4);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, -4.5, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-5, -0.5);
+        ctx.lineTo(5, -0.5);
+        ctx.lineTo(3.4, 11);
+        ctx.lineTo(-3.4, 11);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(-12, -7);
+        ctx.quadraticCurveTo(-5, -13, 0, -5);
+        ctx.quadraticCurveTo(5, -13, 12, -7);
+        ctx.lineTo(7.5, -1);
+        ctx.lineTo(-7.5, -1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.rect(-4.2, -1, 8.4, 9.5);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function drawMuseumEntryAndVitrine(target, enterPhase, isVisited, seed) {
+      const { x: cx, y: cy, title, sub, archType } = target;
+      const effectivePhase = enterPhase > 0 ? enterPhase : isVisited ? 1 : 0;
+      if (effectivePhase <= 0) return;
+
+      const facadeDraw = clamp01(effectivePhase / 0.42);
+      const doorOpen = easeInOutCubic(clamp01((effectivePhase - 0.38) / 0.34));
+      const interiorDraw = easeOutCubic(clamp01((effectivePhase - 0.52) / 0.48));
+
+      const facadeAlpha = 1 - doorOpen * 0.88;
+      if (facadeAlpha > 0.03) {
+        ctx.save();
+        const doorScale = 1 + doorOpen * 0.38;
+        ctx.translate(cx, cy);
+        ctx.scale(doorScale, doorScale);
+        ctx.translate(-cx, -cy);
+
+        if (archType === "madrid") {
+          const wall = [
+            { x: cx - 78, y: cy + 42 },
+            { x: cx - 78, y: cy - 30 },
+            { x: cx - 34, y: cy - 30 },
+            { x: cx - 34, y: cy - 56 },
+            { x: cx - 8, y: cy - 56 },
+            { x: cx - 8, y: cy - 30 },
+            { x: cx + 78, y: cy - 30 },
+            { x: cx + 78, y: cy + 42 }
+          ];
+          const roof = [
+            { x: cx - 82, y: cy - 30 },
+            { x: cx + 82, y: cy - 30 }
+          ];
+          const portal = [
+            { x: cx - 18, y: cy + 42 },
+            { x: cx - 18, y: cy + 6 },
+            { x: cx, y: cy - 4 },
+            { x: cx + 18, y: cy + 6 },
+            { x: cx + 18, y: cy + 42 }
+          ];
+          drawInkPath(wall, facadeDraw, { width: 1.15, alpha: 0.72 * facadeAlpha, jitter: 0.55, seed });
+          drawInkPath(roof, facadeDraw, { width: 1.2, alpha: 0.75 * facadeAlpha, jitter: 0.5, seed: seed + 3 });
+          drawInkPath(portal, facadeDraw, { width: 1.1, alpha: 0.78 * facadeAlpha, jitter: 0.45, seed: seed + 6 });
+        } else if (archType === "londres") {
+          const pediment = [
+            { x: cx - 86, y: cy - 30 },
+            { x: cx, y: cy - 62 },
+            { x: cx + 86, y: cy - 30 },
+            { x: cx - 86, y: cy - 30 }
+          ];
+          const steps = [
+            { x: cx - 90, y: cy + 42 },
+            { x: cx + 90, y: cy + 42 },
+            { x: cx - 84, y: cy + 37 },
+            { x: cx + 84, y: cy + 37 }
+          ];
+          drawInkPath(pediment, facadeDraw, { width: 1.2, alpha: 0.78 * facadeAlpha, jitter: 0.5, seed });
+          drawInkPath(steps, facadeDraw, { width: 1.1, alpha: 0.72 * facadeAlpha, jitter: 0.45, seed: seed + 4 });
+          [-68, -44, 44, 68].forEach((dx, i) => {
+            drawInkPath(
+              [{ x: cx + dx, y: cy - 30 }, { x: cx + dx, y: cy + 37 }],
+              facadeDraw,
+              { width: 1.15, alpha: 0.65 * facadeAlpha, jitter: 0.4, seed: seed + 10 + i }
+            );
+          });
+        } else if (archType === "met") {
+          const cornice = [
+            { x: cx - 90, y: cy - 42 },
+            { x: cx + 90, y: cy - 42 },
+            { x: cx + 90, y: cy + 42 },
+            { x: cx - 90, y: cy + 42 },
+            { x: cx - 90, y: cy - 42 }
+          ];
+          const centerArch = [
+            { x: cx - 22, y: cy + 42 },
+            { x: cx - 22, y: cy - 8 },
+            { x: cx, y: cy - 20 },
+            { x: cx + 22, y: cy - 8 },
+            { x: cx + 22, y: cy + 42 }
+          ];
+          drawInkPath(cornice, facadeDraw, { width: 1.15, alpha: 0.74 * facadeAlpha, jitter: 0.5, seed });
+          drawInkPath(centerArch, facadeDraw, { width: 1.15, alpha: 0.78 * facadeAlpha, jitter: 0.45, seed: seed + 5 });
+        } else {
+          const vault = [
+            { x: cx - 72, y: cy - 40 },
+            { x: cx + 72, y: cy - 40 },
+            { x: cx + 72, y: cy + 42 },
+            { x: cx - 72, y: cy + 42 },
+            { x: cx - 72, y: cy - 40 }
+          ];
+          const lock = [
+            { x: cx - 12, y: cy - 8 },
+            { x: cx + 12, y: cy - 8 },
+            { x: cx + 12, y: cy + 14 },
+            { x: cx - 12, y: cy + 14 },
+            { x: cx - 12, y: cy - 8 }
+          ];
+          drawInkPath(vault, facadeDraw, { width: 1.15, alpha: 0.72 * facadeAlpha, jitter: 0.55, seed });
+          drawInkPath(lock, facadeDraw, { width: 1.05, alpha: 0.75 * facadeAlpha, jitter: 0.4, seed: seed + 8 });
+        }
+
+        if (doorOpen > 0.01) {
+          const swing = doorOpen * 16;
+          drawInkPath(
+            [{ x: cx - swing, y: cy - 4 }, { x: cx - swing, y: cy + 42 }],
+            1,
+            { width: 1.1, alpha: 0.7 * facadeAlpha, jitter: 0.3, seed: seed + 30 }
+          );
+          drawInkPath(
+            [{ x: cx + swing, y: cy - 4 }, { x: cx + swing, y: cy + 42 }],
+            1,
+            { width: 1.1, alpha: 0.7 * facadeAlpha, jitter: 0.3, seed: seed + 31 }
+          );
+        }
+
+        ctx.restore();
+      }
+
+      if (interiorDraw > 0.01) {
+        const roomCorners = [
+          [{ x: cx - 88, y: cy - 46 }, { x: cx - 54, y: cy - 30 }],
+          [{ x: cx + 88, y: cy - 46 }, { x: cx + 54, y: cy - 30 }],
+          [{ x: cx - 88, y: cy + 44 }, { x: cx - 54, y: cy + 30 }],
+          [{ x: cx + 88, y: cy + 44 }, { x: cx + 54, y: cy + 30 }]
+        ];
+        roomCorners.forEach((rc, i) => {
+          drawInkPath(rc, interiorDraw, { width: 0.8, alpha: 0.32, jitter: 0.35, seed: seed + 50 + i });
+        });
+
+        const vw = 44;
+        const vh = 46;
+        const vx0 = cx - vw / 2;
+        const vy0 = cy - vh / 2 - 2;
+
+        const glassBox = [
+          { x: vx0, y: vy0 },
+          { x: vx0 + vw, y: vy0 },
+          { x: vx0 + vw, y: vy0 + vh },
+          { x: vx0, y: vy0 + vh },
+          { x: vx0, y: vy0 }
+        ];
+        const pedestal = [
+          { x: vx0 - 4, y: vy0 + vh },
+          { x: vx0 + vw + 4, y: vy0 + vh },
+          { x: vx0 + vw + 2, y: vy0 + vh + 16 },
+          { x: vx0 - 2, y: vy0 + vh + 16 },
+          { x: vx0 - 4, y: vy0 + vh }
+        ];
+        const glassShine = [
+          { x: vx0 + 7, y: vy0 + 8 },
+          { x: vx0 + 16, y: vy0 + 17 }
+        ];
+
+        drawInkPath(glassBox, interiorDraw, { width: 1.15, alpha: 0.85, jitter: 0.45, seed: seed + 70 });
+        drawInkPath(pedestal, Math.max(0, (interiorDraw - 0.2) / 0.8), { width: 1.1, alpha: 0.8, jitter: 0.45, seed: seed + 75 });
+        drawInkPath(glassShine, Math.max(0, (interiorDraw - 0.45) / 0.55), { width: 0.75, alpha: 0.42, jitter: 0.2, seed: seed + 80 });
+
+        const labelAlpha = clamp01((interiorDraw - 0.35) / 0.65);
+        if (labelAlpha > 0.02) {
+          ctx.save();
+          ctx.globalAlpha = labelAlpha;
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#1f1b18";
+          ctx.font = "bold 9.5px Georgia, serif";
+          ctx.fillText(title, cx, vy0 + vh + 30);
+          ctx.font = "italic 8.5px Georgia, serif";
+          ctx.fillStyle = "#4a3f35";
+          ctx.fillText(sub, cx, vy0 + vh + 41);
+          ctx.restore();
+        }
+      }
+    }
+
+    // Cámara más lenta y pausada (~32.0s hasta el cierre general)
+    function getCameraState(elapsed) {
+      const center = { x: canvas.width / 2, y: canvas.height / 2, zoom: 1 };
+
+      // 0s -> 11.2s: Plano general pausado mientras se dibuja la laguna (0..5.2s) y viajan las piezas (5.2..11.2s)
+      if (elapsed < 11.2) {
+        return { ...center, activeTarget: -1, entryPhase: 0, visitedCount: 0 };
+      }
+
+      // 11.2s -> 32.0s: Recorrido pausado por los 4 museos (5.2s por parada)
+      const tourElapsed = elapsed - 11.2;
+      const perStop = 5.2;
+      const totalTour = perStop * 4; // 20.8s
+
+      if (tourElapsed < totalTour) {
+        const idx = Math.floor(tourElapsed / perStop);
+        const localT = (tourElapsed % perStop) / perStop;
+        const target = scene.targets[idx];
+
+        let zoomWeight = 0;
+        if (localT < 0.22) {
+          zoomWeight = easeInOutCubic(localT / 0.22);
+        } else if (localT < 0.82) {
+          zoomWeight = 1;
+        } else {
+          zoomWeight = 1 - easeInOutCubic((localT - 0.82) / 0.18);
+        }
+
+        const entryPhase = clamp01((localT - 0.06) / 0.68);
+
+        return {
+          x: lerp(center.x, target.x, zoomWeight),
+          y: lerp(center.y, target.y + 8, zoomWeight),
+          zoom: lerp(1, 2.35, zoomWeight),
+          activeTarget: idx,
+          entryPhase,
+          visitedCount: idx
+        };
+      }
+
+      // 32.0s en adelante: Plano general final
+      return { ...center, activeTarget: -1, entryPhase: 0, visitedCount: 4 };
+    }
+
+    function render(timestamp) {
+      if (!startTime) startTime = timestamp;
+      const elapsed = (timestamp - startTime) / 1000;
+
+      updateStoryCaption(elapsed);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const cam = getCameraState(elapsed);
+
+      ctx.save();
+      ctx.translate(canvas.width / 2, canvas.height / 2);
+      ctx.scale(cam.zoom, cam.zoom);
+      ctx.translate(-cam.x, -cam.y);
+
+      // Tiempos más lentos para acompañar la lectura
+      const pMountains = clamp01(elapsed / 4.6);
+      const pDetails = clamp01((elapsed - 1.4) / 4.2);
+      const pGoldFlight = clamp01((elapsed - 5.2) / 5.6);
+
+      // 1. Cordillera y paisaje
+      drawInkPath(scene.farMountains, easeOutCubic(pMountains), { width: 0.9, alpha: 0.35, jitter: 0.6, seed: 5 });
+      drawInkPath(scene.ridgeMain, easeOutCubic(clamp01((pMountains - 0.1) / 0.9)), { width: 1.45, alpha: 0.9, jitter: 0.75, seed: 11 });
+      drawInkPath(scene.craterRim, easeOutCubic(clamp01((pMountains - 0.25) / 0.75)), { width: 1.1, alpha: 0.75, jitter: 0.6, seed: 22 });
+      drawInkPath(scene.shoreFront, easeOutCubic(clamp01((pMountains - 0.35) / 0.65)), { width: 1.25, alpha: 0.82, jitter: 0.65, seed: 33 });
+
+      // 2. Pliegues, sendero, achurados y vegetación
+      scene.slopeFolds.forEach((fold, idx) => {
+        const localP = clamp01(pDetails * 1.3 - idx * 0.03);
+        drawInkPath(fold, localP, { width: 0.9, alpha: 0.55, jitter: 0.5, seed: 60 + idx });
+      });
+
+      drawInkPath(scene.pathLeft, easeOutCubic(pDetails), { width: 1.1, alpha: 0.75, jitter: 0.5, seed: 81 });
+      drawInkPath(scene.pathRight, easeOutCubic(pDetails), { width: 1.1, alpha: 0.75, jitter: 0.5, seed: 82 });
+      const visibleSteps = Math.floor(scene.pathSteps.length * easeOutCubic(pDetails));
+      for (let st = 0; st < visibleSteps; st++) {
+        drawInkPath(scene.pathSteps[st], 1, { width: 0.85, alpha: 0.6, jitter: 0.35, seed: 90 + st });
+      }
+
+      const visibleHatches = Math.floor(scene.hatches.length * easeOutCubic(pDetails));
+      for (let i = 0; i < visibleHatches; i++) {
+        drawInkPath(scene.hatches[i], 1, { width: 0.85, alpha: 0.56, jitter: 0.4, seed: 120 + i });
+      }
+
+      const visibleTrees = Math.floor(scene.trees.length * easeOutCubic(pDetails));
+      for (let b = 0; b < visibleTrees; b++) {
+        scene.trees[b].forEach((st, idx) => {
+          drawInkPath(st, 1, { width: 0.92, alpha: 0.68, jitter: 0.45, seed: 500 + b * 10 + idx });
+        });
+      }
+
+      // 3. Agua y balsa
+      scene.waterLines.forEach((wl, idx) => {
+        const localP = clamp01(pDetails * 1.35 - idx * 0.025);
+        drawInkPath(wl, localP, { width: 0.85, alpha: 0.52, jitter: 0.45, seed: 800 + idx });
+      });
+
+      const raftAlpha = Math.max(0.14, 1 - pGoldFlight * 0.86);
+      scene.raftStrokes.forEach((rs, idx) => {
+        drawInkPath(rs, Math.min(1, pDetails * 1.4), { width: 1.35, alpha: 0.85 * raftAlpha, jitter: 0.4, seed: 950 + idx });
+      });
+
+      if (pDetails > 0.3) {
+        const glowAlpha = Math.max(0, (1 - pGoldFlight) * 0.34 * Math.min(1, (pDetails - 0.3) * 2));
+        if (glowAlpha > 0.005) {
+          const grad = ctx.createRadialGradient(480, 332, 4, 480, 332, 92);
+          grad.addColorStop(0, `rgba(212, 168, 42, ${glowAlpha})`);
+          grad.addColorStop(1, "rgba(212, 168, 42, 0)");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.ellipse(480, 332, 102, 38, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 4. Entrada animada a cada museo + vitrina única
+      scene.targets.forEach((t, idx) => {
+        const isCurrent = cam.activeTarget === idx;
+        const isVisited = idx < cam.visitedCount;
+        drawMuseumEntryAndVitrine(t, isCurrent ? cam.entryPhase : 0, isVisited, 1100 + idx * 100);
+      });
+
+      // 5. Vuelo pausado de las 4 piezas emblemáticas doradas
+      if (pGoldFlight > 0) {
+        scene.flyingArtifacts.forEach((pt) => {
+          const localT = clamp01((pGoldFlight - pt.delay) / (1 - pt.delay));
+          if (localT <= 0) return;
+          const eased = easeInOutSine(localT);
+
+          const inv = 1 - eased;
+          const x = inv * inv * pt.startX + 2 * inv * eased * pt.ctrlX + eased * eased * pt.endX;
+          const y = inv * inv * pt.startY + 2 * inv * eased * pt.ctrlY + eased * eased * pt.endY;
+
+          if (localT < 0.98) {
+            const prevT = Math.max(0, eased - 0.14);
+            const pinv = 1 - prevT;
+            const px = pinv * pinv * pt.startX + 2 * pinv * prevT * pt.ctrlX + prevT * prevT * pt.endX;
+            const py = pinv * pinv * pt.startY + 2 * pinv * prevT * pt.ctrlY + prevT * prevT * pt.endY;
+
+            ctx.save();
+            ctx.strokeStyle = "rgba(197, 155, 39, 0.34)";
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          ctx.save();
+          ctx.translate(x, y);
+          drawPrecolumbianPiece(pt.shape, 1.15);
+          ctx.restore();
+        });
+      }
+
+      ctx.restore();
+
+      if (elapsed < 34.0) {
+        animId = requestAnimationFrame(render);
+      }
+    }
+
+    function startAnimation() {
+      if (animId) cancelAnimationFrame(animId);
+      startTime = null;
+      currentChapterIndex = -1;
+      storyTag.classList.remove("visible");
+      storyText.classList.remove("visible");
+      animId = requestAnimationFrame(render);
+    }
+
+    replayBtn.addEventListener("click", startAnimation);
+    startAnimation();
+  </script>
+</body>
+</html>
