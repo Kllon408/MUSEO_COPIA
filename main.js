@@ -408,6 +408,18 @@ const PERGAMINOS_DATA = [
     }
 ];
 
+// Piezas (botones) de cada sala, agrupadas por su centroSala. Se usa para bloquear el pergamino
+// de una sala hasta que se hayan examinado todas sus piezas. La Sala 6 no tiene requisito.
+window.PIEZAS_POR_SALA = (function() {
+    const nombres = { '-32,26': 'Sala 1', '-32,0': 'Sala 2', '-16,-32': 'Sala 3', '16,-32': 'Sala 4', '32,0': 'Sala 5' };
+    const r = {};
+    PIEZAS_DATA.forEach(p => {
+        const n = nombres[p.centroSala.x + ',' + p.centroSala.z];
+        if (n) (r[n] = r[n] || []).push(p.id);
+    });
+    return r;
+})();
+
 // ==========================================
 // DECLARACIÓN DE VARIABLES GLOBALES DE CONTROL
 // ==========================================

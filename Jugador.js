@@ -77,6 +77,11 @@ window.Jugador = class Jugador {
     // Lógica única para pergaminos y piezas (se mantiene idéntica en PC y móvil)
     abrirObjeto(obj) {
         if (obj.userData.esPergamino) {
+            // Candado: hay que examinar todas las piezas de la sala antes de abrir su pergamino
+            if (window.puedeAbrirPergamino && !window.puedeAbrirPergamino(obj.userData.data)) {
+                window.avisarPergaminoBloqueado(obj.userData.data);
+                return;
+            }
             this.enJuego = false;
             if (document.pointerLockElement) document.exitPointerLock();
             window.abrirPergamino(obj.userData.data);
@@ -89,6 +94,9 @@ window.Jugador = class Jugador {
                 window.avisarEspadaBloqueada();
                 return;
             }
+
+            // Registrar que esta pieza (cualquier tipo) ya fue examinada
+            if (window.registrarPiezaVista) window.registrarPiezaVista(pieza.id);
 
             this.enJuego = false;
             if (document.pointerLockElement) document.exitPointerLock();

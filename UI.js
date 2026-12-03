@@ -443,6 +443,37 @@ window.actualizarContadorPiezas = function() {
     }
 };
 
+// --- CANDADO DE LOS PERGAMINOS: antes hay que examinar todas las piezas (botones) de la sala ---
+// Registra CUALQUIER pieza examinada (oro, documentos...). No altera el contador de piezas de oro.
+window.registrarPiezaVista = function(id) {
+    let vistas = [];
+    try { vistas = JSON.parse(sessionStorage.getItem('piezasVistas')) || []; } catch (e) {}
+    if (vistas.includes(id)) return;
+    vistas.push(id);
+    sessionStorage.setItem('piezasVistas', JSON.stringify(vistas));
+};
+
+// Piezas de la sala que aún no se han examinado (window.PIEZAS_POR_SALA se arma en main.js)
+window.piezasFaltantesSala = function(sala) {
+    const ids = (window.PIEZAS_POR_SALA && window.PIEZAS_POR_SALA[sala]) || [];
+    let vistas = [];
+    try { vistas = JSON.parse(sessionStorage.getItem('piezasVistas')) || []; } catch (e) {}
+    return ids.filter(id => !vistas.includes(id));
+};
+
+window.puedeAbrirPergamino = function(data) {
+    // Si ya lo recolectó antes, puede volver a abrirlo sin restricción
+    const recolectados = JSON.parse(sessionStorage.getItem('pergaminosRecolectados')) || [];
+    if (recolectados.includes(data.id)) return true;
+    return window.piezasFaltantesSala(data.sala).length === 0;
+};
+
+window.avisarPergaminoBloqueado = function(data) {
+    const faltan = window.piezasFaltantesSala(data.sala).length;
+    const total = ((window.PIEZAS_POR_SALA && window.PIEZAS_POR_SALA[data.sala]) || []).length;
+    window.mostrarAviso(`Este fragmento aún no responde. Examina todas las piezas de la ${data.sala} antes de tocarlo (${total - faltan}/${total}).`);
+};
+
 // --- PENSAMIENTOS DEL EXPLORADOR ---
 window.FRASES_EXPLORADOR = [
     "Increíble... esta pieza salió de Colombia hace más de 100 años.",
