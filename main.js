@@ -865,11 +865,7 @@ window.avisarEspadaBloqueada = function() {
 // Con la puerta abierta (pergamino 6/6) el jugador puede asomarse al exterior, pero al pasar el margen
 // la puerta se cierra, la cámara lo devuelve suavemente adentro y aparece un mensaje burlón.
 const TEXTOS_SALIDA = [
-    "¿Ya te vas? Aquí afuera no hay nada que ver: el oro ya salió por esta misma puerta, sin recibo y con prisa. Lo que viene después del oro sigue adentro, esperándote.",
-    "Qué prisa. Con ese mismo afán salió el oro de Colombia: sin preguntas y sin factura. Devuélvete; la historia no se acaba donde se acaba el brillo.",
-    "Bonita escapada: te llevas lo que brilla y dejas la historia. Ya hubo quien hiciera eso con el oro, no hace falta imitarlo. Adentro queda lo que vino después.",
-    "Otra vez. A este paso el oro regresa a Colombia antes de que termines el recorrido. Lo que sigue después del oro no se ve desde la acera.",
-    "Insistes. Afuera ya no hay vitrinas, solo la calle y el olvido, que es justo lo que le pasó a media historia de este país. Vuelve a entrar."
+    "Qué curioso: sabes de sobra cómo seguir recorriendo la historia de tu país, pero prefieres buscar la salida más cercana. Como si cerrar una puerta alcanzara para dar por terminado todo lo que viene después."
 ];
 // Si ya tiene los 7 secretos: sigue habiendo devolución y mensaje, pero apuntando al botón Salir
 const TEXTOS_SALIDA_COMPLETO = [
