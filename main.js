@@ -40,11 +40,11 @@ if (SIN_GPU) {
 // Sombras desactivadas en móvil y sin GPU
 const SOMBRAS = !SIN_GPU && !MOVIL;
 // Calidad adaptativa: en móvil se parte de una resolución más baja y umbrales de FPS más realistas
-const ESCALA_MAX = SIN_GPU ? 0.75 : Math.min(window.devicePixelRatio || 1, MOVIL ? 1.25 : 1.5);
-const ESCALA_MIN = MOVIL ? 0.5 : 0.4;
+const ESCALA_MAX = SIN_GPU ? 0.75 : Math.min(window.devicePixelRatio || 1, MOVIL ? 2 : 1.5);
+const ESCALA_MIN = MOVIL ? 0.85 : 0.4;
 const FPS_BAJO = MOVIL ? 35 : 40;
 const FPS_ALTO = MOVIL ? 55 : 58;
-let escala = MOVIL ? Math.min(ESCALA_MAX, 1.0) : ESCALA_MAX;
+let escala = MOVIL ? Math.min(ESCALA_MAX, 1.75) : ESCALA_MAX;
 let acumTiempo = 0, acumFrames = 0, intervalosOmitidos = 2;
 
 function aplicarEscala() {
