@@ -598,6 +598,7 @@ function salirAlIntro() {
     ocultarAvisoCentro();
     if (window.ocultarPensamiento) window.ocultarPensamiento();
     dentroSala6 = false;
+    jugador.cancelarRetorno();
     if (MOVIL) salirModoMovil();
 
     document.getElementById('pausa').style.display = 'none';
@@ -690,6 +691,7 @@ function iniciarRecorrido() {
     window.actualizarContadorPiezas();
     jugador.pos.set(0, window.OJO_Y, 35);
     jugador.yaw = 0; jugador.pitch = 0;
+    jugador.cancelarRetorno();
     jugador.enJuego = true;
 
     if (gestorSonido) gestorSonido.iniciar();
@@ -858,6 +860,67 @@ window.avisarEspadaBloqueada = function() {
 };
 
 // ==========================================
+// SALIDA CON "PERMISO BREVE Y RETORNO"
+// ==========================================
+// Con la puerta abierta (pergamino 6/6) el jugador puede asomarse al exterior, pero al pasar el margen
+// la puerta se cierra, la cámara lo devuelve suavemente adentro y aparece un mensaje burlón.
+const TEXTOS_SALIDA = [
+    "¿Ya te vas? Aquí afuera no hay nada que ver: el oro ya salió por esta misma puerta, sin recibo y con prisa. Lo que viene después del oro sigue adentro, esperándote.",
+    "Qué prisa. Con ese mismo afán salió el oro de Colombia: sin preguntas y sin factura. Devuélvete; la historia no se acaba donde se acaba el brillo.",
+    "Bonita escapada: te llevas lo que brilla y dejas la historia. Ya hubo quien hiciera eso con el oro, no hace falta imitarlo. Adentro queda lo que vino después.",
+    "Otra vez. A este paso el oro regresa a Colombia antes de que termines el recorrido. Lo que sigue después del oro no se ve desde la acera.",
+    "Insistes. Afuera ya no hay vitrinas, solo la calle y el olvido, que es justo lo que le pasó a media historia de este país. Vuelve a entrar."
+];
+let intentosSalida = 0;
+let ultimoTextoSalida = -1;
+
+function elegirTextoSalida() {
+    let i;
+    if (intentosSalida <= TEXTOS_SALIDA.length) {
+        i = intentosSalida - 1;                       // primero en orden, de menos a más sarcasmo
+    } else {
+        i = Math.floor(Math.random() * TEXTOS_SALIDA.length);
+        if (i === ultimoTextoSalida) i = (i + 1) % TEXTOS_SALIDA.length;
+    }
+    ultimoTextoSalida = i;
+    return TEXTOS_SALIDA[i];
+}
+
+function verificarSalidaExterior() {
+    const S = window.SALIDA_EXTERIOR;
+    const pp = window.puertaPrincipal;
+    if (!S || !pp || !jugador.enJuego || jugador.retorno) return;
+
+    const p = jugador.pos;
+    if (p.z <= S.umbralZ + 0.4) return;                                   // todavía no cruza el umbral
+    if (Math.hypot(p.x - S.centro.x, p.z - S.centro.z) < S.radio) return; // sigue dentro del margen permitido
+
+    // Historia completa: la salida es real, sin burlas
+    if (window.puedeContinuarHistoria && window.puedeContinuarHistoria()) {
+        salirAlIntro();
+        return;
+    }
+
+    intentosSalida++;
+    pp.enfriar(10); // la puerta no se reabre sola hasta pasados unos segundos
+
+    let puertaCerrada = false;
+    jugador.retornarSuave(
+        [{ x: S.paso.x, z: S.paso.z }, { x: S.destinoInterior.x, z: S.destinoInterior.z }],
+        0, // yaw 0 = mirando hacia el interior del museo
+        3.0,
+        {
+            alProgreso: () => {
+                // La puerta se cierra cuando el jugador ya está adentro
+                if (!puertaCerrada && jugador.pos.z < 38.8) { puertaCerrada = true; pp.cerrar(); }
+            },
+            alTerminar: () => { pp.cerrar(); }
+        }
+    );
+    mostrarAvisoCentro(elegirTextoSalida(), 9000);
+}
+
+// ==========================================
 // BUCLE DE ANIMACIÓN
 // ==========================================
 const reloj = new THREE.Clock();
@@ -892,6 +955,8 @@ function animar() {
 
     jugador.actualizar(dt);
     verificarEntradaSala6();
+    if (window.puertaPrincipal) window.puertaPrincipal.actualizar(dt, jugador.pos);
+    verificarSalidaExterior();
 
     if (gestorSonido) {
         gestorSonido.actualizar(jugador.pos.x, jugador.pos.z, dt);
