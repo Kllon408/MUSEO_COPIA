@@ -871,19 +871,26 @@ const TEXTOS_SALIDA = [
     "Otra vez. A este paso el oro regresa a Colombia antes de que termines el recorrido. Lo que sigue después del oro no se ve desde la acera.",
     "Insistes. Afuera ya no hay vitrinas, solo la calle y el olvido, que es justo lo que le pasó a media historia de este país. Vuelve a entrar."
 ];
+// Si ya tiene los 7 secretos: sigue habiendo devolución y mensaje, pero apuntando al botón Salir
+const TEXTOS_SALIDA_COMPLETO = [
+    "Lo viste todo y aun así quieres irte por la puerta del frente. Tranquilo: para salir de verdad está el botón Salir; aquí afuera el oro no te está esperando.",
+    "Historia completa y todavía te tientan los escalones. Si ya terminaste, sal con el botón de arriba; esta puerta es solo para los que se van sin entender.",
+    "Cuando uno lo ha visto todo, la puerta ya no es una fuga, es un trámite. Y el trámite se hace con el botón Salir, no a pie."
+];
 let intentosSalida = 0;
 let ultimoTextoSalida = -1;
 
-function elegirTextoSalida() {
+function elegirTextoSalida(completo) {
+    const lista = completo ? TEXTOS_SALIDA_COMPLETO : TEXTOS_SALIDA;
     let i;
-    if (intentosSalida <= TEXTOS_SALIDA.length) {
+    if (intentosSalida <= lista.length) {
         i = intentosSalida - 1;                       // primero en orden, de menos a más sarcasmo
     } else {
-        i = Math.floor(Math.random() * TEXTOS_SALIDA.length);
-        if (i === ultimoTextoSalida) i = (i + 1) % TEXTOS_SALIDA.length;
+        i = Math.floor(Math.random() * lista.length);
+        if (i === ultimoTextoSalida) i = (i + 1) % lista.length;
     }
     ultimoTextoSalida = i;
-    return TEXTOS_SALIDA[i];
+    return lista[i];
 }
 
 function verificarSalidaExterior() {
@@ -895,11 +902,7 @@ function verificarSalidaExterior() {
     if (p.z <= S.umbralZ + 0.4) return;                                   // todavía no cruza el umbral
     if (Math.hypot(p.x - S.centro.x, p.z - S.centro.z) < S.radio) return; // sigue dentro del margen permitido
 
-    // Historia completa: la salida es real, sin burlas
-    if (window.puedeContinuarHistoria && window.puedeContinuarHistoria()) {
-        salirAlIntro();
-        return;
-    }
+    const completo = !!(window.puedeContinuarHistoria && window.puedeContinuarHistoria());
 
     intentosSalida++;
     pp.enfriar(10); // la puerta no se reabre sola hasta pasados unos segundos
@@ -917,7 +920,7 @@ function verificarSalidaExterior() {
             alTerminar: () => { pp.cerrar(); }
         }
     );
-    mostrarAvisoCentro(elegirTextoSalida(), 9000);
+    mostrarAvisoCentro(elegirTextoSalida(completo), 9000);
 }
 
 // ==========================================
