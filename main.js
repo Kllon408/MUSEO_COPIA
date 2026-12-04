@@ -867,12 +867,8 @@ window.avisarEspadaBloqueada = function() {
 const TEXTOS_SALIDA = [
     "Qué curioso: sabes de sobra cómo seguir recorriendo la historia de tu país, pero prefieres buscar la salida más cercana. Como si cerrar una puerta alcanzara para dar por terminado todo lo que viene después."
 ];
-// Si ya tiene los 7 secretos: sigue habiendo devolución y mensaje, pero apuntando al botón Salir
-const TEXTOS_SALIDA_COMPLETO = [
-    "Lo viste todo y aun así quieres irte por la puerta del frente. Tranquilo: para salir de verdad está el botón Salir; aquí afuera el oro no te está esperando.",
-    "Historia completa y todavía te tientan los escalones. Si ya terminaste, sal con el botón de arriba; esta puerta es solo para los que se van sin entender.",
-    "Cuando uno lo ha visto todo, la puerta ya no es una fuga, es un trámite. Y el trámite se hace con el botón Salir, no a pie."
-];
+// Con los 7 secretos se usa el mismo texto
+const TEXTOS_SALIDA_COMPLETO = TEXTOS_SALIDA;
 let intentosSalida = 0;
 let ultimoTextoSalida = -1;
 
