@@ -335,6 +335,33 @@ window.mostrarPantallaRecomendacion = function(alContinuar) {
     };
 };
 
+// --- PANTALLA DE LA CARTA INICIAL ---
+// Va después de la recomendación y antes del lobby. La lógica de la animación vive en AnimacionCartaInicial.js.
+let animacionCartaInicial = null;
+
+window.cartaInicialVisible = function() {
+    return !!animacionCartaInicial && animacionCartaInicial.visible();
+};
+
+// alTerminar se ejecuta cuando la carta ya quedó guardada en el sobre.
+// opciones.alGuardar se ejecuta en el instante del clic (útil para acciones que exigen un gesto del usuario).
+window.mostrarPantallaCartaInicial = function(alTerminar, opciones) {
+    const faltaModulo = !window.AnimacionCartaInicial;
+    const faltaHTML = !document.getElementById('cartaInicial');
+    if (faltaModulo || faltaHTML) {
+        // Antes esto saltaba la carta sin decir nada. Ahora se avisa en consola y en pantalla.
+        const causa = faltaModulo
+            ? 'no se cargó AnimacionCartaInicial.js (revisa que el archivo esté junto a index.html y su <script> en index.html)'
+            : 'index.html no tiene el bloque <div id="cartaInicial"> (usa el index.html nuevo)';
+        console.error('[Carta inicial] No se puede mostrar la carta: ' + causa);
+        if (window.mostrarAviso) window.mostrarAviso('No se pudo mostrar la carta inicial. Mira la consola (F12).');
+        if (alTerminar) alTerminar(); // no bloquea el museo: se entra directo
+        return;
+    }
+    if (!animacionCartaInicial) animacionCartaInicial = new window.AnimacionCartaInicial();
+    animacionCartaInicial.mostrar(alTerminar, opciones);
+};
+
 // --- AVISO TEMPORAL ---
 window.mostrarAviso = function(texto) {
     const aviso = document.createElement('div');
